@@ -1,260 +1,216 @@
-# StitchCheck — Crochet Pattern Validator: Plan v2
+# StitchCheck — Crochet Pattern Validator: Plan v3
 
-> **Status:** Disposable. v2 supersedes v1 after Spike 002. v1 assumed knitting; we're going crochet-first instead. Most of v1's architecture survives; the *reasoning about what crochet actually is* does not.
+> **Status:** Disposable. v3 supersedes v2. Phase 0 blockers are now answered.
 
-**Goal:** Take a hand-written crochet pattern in standard notation, parse it, verify the stitch arithmetic, and show a visual preview of the fabric it produces — so mistakes are caught before 40 rounds of work.
+**Goal:** Take a hand-written crochet pattern in UK written notation, worked in rows, parse it, verify the stitch arithmetic, and preview the fabric it produces.
 
-**Why crochet first:** Emma crochets. That's the whole reason. UAT with a real maker beats a theoretically tidier problem.
+**SME / UAT:** Emma. Leeds. UK terms. Works rows. Does not use an existing checker.
 
 ---
 
-## What Spike 002 changed (read this first)
+## Phase 0 — RESOLVED
 
-### 1. The validator is commodity — the preview is not
-
-These already exist and are free:
-
-| Tool | Does | Gap |
+| Question | Answer | Consequence |
 |---|---|---|
-| CropchetMetrics | Stitch-count auditor, US/UK toggle, amigurumi shape gen | No fabric preview |
-| Craftuary | Chrome extension, counts every round | US only, no preview |
-| YarnUP | iOS, audits counts + repeats | No preview |
+| Knitting or crochet? | **Crochet** | Purl/knitting research is background only |
+| UK or US terms? | **UK** | One dictionary. No dialect toggle in v1. |
+| Rows, rounds, amigurumi? | **Rows** | No round-joining logic, no spiral counting |
+| Written or chart? | Written (implied by "rows" + no tool) | Chart parser not needed for v1 |
+| Existing tool? | **No** | No incumbent to displace — but also no validated pain |
 
-**Decision:** don't lead with count validation. Match it as table stakes, then win on **visual preview** — the thing nobody does well.
+### What this eliminates
 
-### 2. `@knitting-tools/core` is INVALIDATED
+- **US dialect entirely.** `dc` is unambiguously double crochet. No `dc`/`sc` collision to resolve. This removes the single largest source of silent wrongness.
+- **Rounds and amigurumi.** No joining, no spiral markers, no continuous counting. Rows turn.
+- **Dialect detection heuristics.** `CR008` (mixed dialect) is cut from v1.
 
-Measured, not assumed. It *reshapes rows to fit the width* rather than reporting that they don't fit:
+### What this *doesn't* eliminate
 
-- `k7` over 6 stitches → silently becomes 6 stitches
-- `k2 yo k2` over 4 → **silently drops a stitch from the user's pattern**
+**Turning chains remain the hard problem**, and rows make them *more* prominent, not less — every row has one. UK row crochet:
+- `ch 1, turn` before `dc` rows — the ch-1 typically does **not** count
+- `ch 2, turn` before `htr` — usually does not count
+- `ch 3, turn` before `tr` — **usually counts as the first tr**
 
-For a validator, silently editing the user's pattern is the worst possible behaviour. Write our own parser. Details in `spikes/002-library-and-crochet/FINDINGS.md`.
+And patterns state this inconsistently. This is still Spike 2 and still the main correctness risk.
 
-### 3. Turning chains are the real hard problem
+### The honest caveat
 
-Craft Yarn Council: *"never count the turning ch-1 as a stitch"* for sc — but for taller stitches it usually *does* count, and patterns don't always say.
+"No" to an existing tool means two things at once:
+1. No incumbent to beat — good.
+2. **No evidence she has this problem.** She may simply not hit pattern errors, or not care.
 
-```
-Row 2: ch 1, turn, sc across (30)     ← ch 1 does NOT count
-Row 2: ch 3 (counts as first dc), dc across (13)   ← ch 3 DOES count
-```
-
-Same token shape, different semantics. A correct verifier needs a **per-pattern turning-chain convention**, and should flag patterns that are inconsistent about it. This is where real patterns break, and where the existing tools look weak.
-
-### 4. US/UK is a correctness switch, not a display preference
-
-`dc` is *double crochet* in UK, *single crochet* in US. Same token, different stitch, different height, different yarn use. Getting it wrong silently produces wrong counts for half of users.
-
-**Non-negotiable:** dialect is set before parsing, shown prominently, and overridable.
-
-```ts
-type Dialect = 'UK' | 'US';
-```
+That second one is a real risk to the whole project. The cheapest way to test it: put a known-bad pattern in front of her and see whether the tool's output is *useful* or merely *correct*.
 
 ---
 
-## The crochet algebra (differs from knitting — don't port Purl)
+## Spike 1 (revised): Emma's actual patterns — still needed
 
-Purl's `rowState` fold is knitting-only. Crochet has different structure:
+The blockers are answered, but we still need **the fixtures**. Without 3 real patterns there is nothing to test against.
+
+Ask Emma for 3 patterns she has actually worked in rows, UK terms. For each, note:
+- What stitches appear (build the dictionary from hers, not from a textbook)
+- Does the pattern print stitch counts per row? (`(24)` at end of line)
+- Does it say "ch 1, turn" / "ch 3, turn" explicitly, or assume it?
+- Did she hit any errors in it? Did she recount?
+
+**This is the highest-value task remaining before code.**
+
+## Spike 2 (still blocking): turning chains
+
+Hand-label the turning-chain treatment on 10 real UK row patterns, then test whether it can be inferred from text alone.
+
+Expected outcome: **partially inferable**. `ch 3` before `tr` counts; `ch 1` before `dc` doesn't. But when a pattern is ambiguous, we need an explicit per-pattern setting — and that's a UX decision, not a parsing one.
+
+**Fallback if inference is unreliable:** default by stitch height (`ch1`→doesn't count, `ch3`→counts), never report a turning-chain error as fatal, only as a warning (`CR007`).
+
+## Spike 3: render legibility
+
+Crochet fabric is more three-dimensional than knitting. Render a 20-stitch × 10-row swatch with shaping. Show Emma.
+
+---
+
+## The model (UK rows)
 
 ```ts
-type StitchOp = {
-  token: string;        // 'dc', 'sc2tog', 'ch'
-  consumes: number;     // stitches worked into (0 for ch at row start)
-  produces: number;     // stitches created
-  height: 0 | 1 | 2 | 3; // chain=0, sc=1, hdc/dc=2, tr=3 — drives turning chain logic
+type UkStitchOp = {
+  token: string;    // 'dc', 'tr', 'dc2tog'
+  consumes: number; // stitches worked into
+  produces: number; // stitches created
+  height: 0|1|2|3;  // ch=0, dc=1, htr=2, tr=3
 };
 
-type RoundState = {
-  declaredCount: number | null;   // from "(30)" at end of line
+type RowState = {
+  declaredCount: number | null;  // from trailing "(24)"
   computedCount: number;
   turningChain: 'counts' | 'does-not-count' | 'unspecified';
-  isRound: boolean;               // rnds join, rows turn
 };
 ```
 
-A **row/round is valid** when the stitches worked + turning chain treatment reconcile with the previous count *and* the declared count, if printed.
+A row is valid when stitches worked reconcile with the previous row's count **and** with the declared count if printed.
 
-Key differences from knitting:
-- **Rounds** join into a ring (or spiral); rows turn
-- **Turning chains** may consume nothing but produce a stitch
-- **`in same st`** increases inside an existing stitch
-- **Foundation chains** are a separate object (`sc in 2nd ch from hook`)
-- **`skip N sts`** consumes without producing
-- **Amigurumi** spirals have no join and count continuously
+### UK row stitch dictionary (v1)
+
+| Token | Consumes | Produces | Height | Name |
+|---|---|---|---|---|
+| `ch` | 0 | 1 | 0 | chain |
+| `ss` | 1 | 0 | 0 | slip stitch |
+| `dc` | 1 | 1 | 1 | double crochet |
+| `htr` | 1 | 1 | 2 | half treble |
+| `tr` | 1 | 1 | 2 | treble |
+| `dtr` | 1 | 1 | 3 | double treble |
+| `dc2tog` | 2 | 1 | 1 | dc 2 together |
+| `tr2tog` | 2 | 1 | 2 | tr 2 together |
+| `dc3tog` | 3 | 1 | 1 | dc 3 together |
+| `inc` | 1 | 2 | 1 | 2 dc in same st |
+| `dec` | 2 | 1 | 1 | decrease |
+| `skip` | 1 | 0 | — | skip |
+
+`ch` inside a row (not as turning chain) consumes 0, produces 1 — that's how shaping like `ch 2, skip 2` (buttonholes) works.
 
 ---
 
-## Diagnostics
+## Diagnostics (v1, UK rows only)
 
 | Code | Meaning | Example |
 |---|---|---|
-| `CR001` | Row works more stitches than available | "Rnd 5 works 25 sts, previous round has 24" |
-| `CR002` | Row works fewer stitches than available | "Rnd 7 works 22 sts, previous round has 24" |
-| `CR003` | Unknown abbreviation for this dialect | "'htr' is not a US term — did you mean 'hdc'?" |
-| `CR004` | Unbalanced parentheses/brackets | "Unclosed '(' at col 8" |
-| `CR005` | Repeat count doesn't fit | "(sc, inc) x 6 over 25 sts" |
-| `CR006` | **Declared count ≠ computed count** | "Line says (24), arithmetic gives 26" |
-| `CR007` | Turning chain inconsistency | "ch-3 counted here, not counted on Rnd 4" |
-| `CR008` | Dialect mismatch suspected | "Pattern uses both UK 'htr' and US 'hdc'" |
+| `CR001` | Row works more stitches than available | "Row 5 works 25 sts, Row 4 has 24" |
+| `CR002` | Row works fewer stitches than available | "Row 7 works 22 sts, Row 6 has 24" |
+| `CR003` | Unknown abbreviation | "'sc' is not a UK term — did you mean 'dc'?" |
+| `CR004` | Unbalanced parentheses/brackets | "Unclosed '(' opened at col 8" |
+| `CR005` | Repeat count doesn't fit | "(dc, inc) x 6 over 25 sts" |
+| `CR006` | **Declared ≠ computed** | "Line says (24), arithmetic gives 26" |
+| `CR007` | Turning chain inconsistency | "ch-3 counted here, not counted on Row 4" — **warning only** |
 
-`CR006` and `CR007` are the money diagnostics. `CR007` is the one nobody else appears to do.
+`CR003` earning its keep: a UK crocheter pasting a US pattern gets a *useful* error ("'sc' is not a UK term") rather than silent nonsense. Cheap, high value.
 
----
-
-## Phase 0 — Spikes (BLOCKING before any real code)
-
-### Spike 1: Emma's actual patterns
-Get 3 real patterns she's worked. Determine:
-- UK or US terms? (Check for `sc` — that's a US tell — and `htr` — that's a UK tell)
-- Rows, rounds, or amigurumi?
-- Does she already use CrochetMetrics/Craftuary? If so, **what's missing?**
-- What actually goes wrong: lost count, bad published pattern, can't visualise?
-
-### Spike 2: Turning-chain convention — can we infer it reliably?
-Take 10 real patterns, hand-label each row's turning-chain treatment, then try to infer it from the text alone. If inference is unreliable, we need an explicit per-pattern setting and that's a UX decision.
-
-### Spike 3: Can we render crochet preview legibly?
-Crochet fabric texture is very different from knitting. Stitch symbols for crochet are standardised but the *fabric* rendering is harder — it's more three-dimensional. Render a 20-stitch × 10-row swatch of (sc, inc) shaping. Show Emma.
-
-**Kills the idea if** it's not obviously more useful than the pattern text alone.
+`CR006` and `CR007` are the differentiators. `CR007` ships as a warning, never fatal.
 
 ---
 
-## Crochet stitch dictionary (starter, UK/US dual)
+## Tasks
 
-Height column drives turning-chain logic.
-
-| Token (UK) | Token (US) | Consumes | Produces | Height | Name (UK / US) |
-|---|---|---|---|---|---|
-| `ch` | `ch` | 0 | 1 | 0 | chain |
-| `ss` | `sl st` | 1 | 0 | 0 | slip stitch |
-| `dc` | `sc` | 1 | 1 | 1 | double / single crochet |
-| `htr` | `hdc` | 1 | 1 | 2 | half treble / half double |
-| `tr` | `dc` | 1 | 1 | 2 | treble / double crochet |
-| `dtr` | `tr` | 1 | 1 | 3 | double treble / treble |
-| `dc2tog` | `sc2tog` | 2 | 1 | 1 | decrease |
-| `tr2tog` | `dc2tog` | 2 | 1 | 2 | decrease |
-| `inc` | `inc` | 1 | 2 | 1 | 2 in same st |
-| `dec` | `dec` | 2 | 1 | 1 | decrease |
-| `skip` | `skip` | 1 | 0 | — | skip |
-| `tog` | `tog` | — | — | — | suffix |
-
-Note `dc2tog` in UK is *not* the same operation as `dc2tog` in US. Mapping must be by (dialect, token) → op, never token alone.
-
----
-
-## Task breakdown
-
-TDD throughout: failing test → run → minimal code → run → commit. Each 2–5 minutes.
+TDD throughout: failing test → run → minimal code → run → commit. 2–5 min each.
 
 ### Phase 1 — Skeleton
+**T1** Monorepo scaffold. Verify `pnpm -r exec tsc --noEmit` exits 0.
+**T2** `packages/core` + vitest. Smoke test passes.
 
-**Task 1:** Monorepo scaffold — `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`. Verify `pnpm -r exec tsc --noEmit` exits 0.
-
-**Task 2:** `packages/core` scaffold + vitest. Test: smoke test passes.
-
-### Phase 2 — Dialect + dictionary
-
-**Task 3:** Define `Dialect` type and `StitchOp`. Test: a US `dc` op has `height: 2`; a UK `dc` op has `height: 1`.
-
-**Task 4:** Dual dictionary keyed by `(dialect, token)`. Test: `lookup('US','dc')` ≠ `lookup('UK','dc')`, and both resolve.
-
-**Task 5:** `CR003` on unknown token, with dialect-aware "did you mean". Test: `lookup('US','htr')` → error suggesting `hdc`.
+### Phase 2 — Dictionary
+**T3** `UkStitchOp` type + the v1 dictionary above. Test: every entry has integer consumes/produces; heights match the table.
+**T4** `lookupUK(token)` with case-insensitivity (`DC` === `dc`). Test: `dc2tog` resolves as one op, not `dc`+`2tog`.
+**T5** `CR003` with UK-aware suggestion. Test: `sc` → error suggesting `dc`.
 
 ### Phase 3 — Parser
-
-**Task 6:** Tokenise a row — commas, whitespace, trailing `(N)` count capture.
-**Task 7:** Parse stitch repeats: `3 sc` → count prefix.
-**Task 8:** Parse grouped repeats: `(sc, inc) x 6`, `*sc 2, inc* rep`, `[...]`.
-**Task 9:** Parse line prefixes: `Rnd 1:`, `Row 3:`, `Rnds 7-12:`.
-**Task 10:** Capture declared count from trailing `(24)`. Test: `Rnd 3: (sc, inc) x 6 (18)` → declared 18.
+**T6** Tokenise a row: commas, whitespace, trailing `(N)` capture.
+**T7** Count prefixes: `3 dc` → count 3.
+**T8** Groups: `(dc, inc) x 6`, `*dc 2, inc* rep`, `[...]`.
+**T9** Line prefixes: `Row 3:`, `Rows 7-12:`.
+**T10** Declared count capture. Test: `Row 3: (dc, inc) x 6 (18)` → declared 18.
 
 ### Phase 4 — Verifier
-
-**Task 11:** Fold a flat row, ignoring turning chains. Test: `(sc, inc) x 6` over 6 → works 18.
-
-**Task 12:** Thread count across rows. Test: 4-line amigurumi sequence, error only where it breaks.
-
-**Task 13:** `CR006` — compare computed vs declared. Test: declares (24), computes 26 → error naming both.
-
-**Task 14:** Turning chain handling — `ch 1, turn` consumes 0, produces 0 by default. Test: `Row 2: ch 1, turn, sc across (30)`.
-
-**Task 15:** Turning chain that counts — `ch 3 (counts as first dc)`. Test: `ch 3, dc 12` over 13 → valid.
-
-**Task 16:** `CR007` — detect inconsistency across rows.
-
-**Task 17:** Handle `skip`. Test: `sc 2, skip 1, sc 2` consumes 5.
+**T11** Fold a flat row, no turning chain. Test: `(dc, inc) x 6` over 6 → works 18.
+**T12** Thread counts across rows. Test: 6-row sequence, error only where it breaks.
+**T13** `CR006` declared vs computed, reporting both numbers.
+**T14** `ch 1, turn` — consumes 0, produces 0. Test: `Row 2: ch 1, turn, dc across (30)` over 30 → valid.
+**T15** `ch 3 (counts as first tr)` — produces 1. Test: `ch 3, tr 12` over 13 → valid.
+**T16** `CR007` inconsistency detection — warning severity.
+**T17** `skip`. Test: `dc 2, skip 1, dc 2` consumes 5.
 
 ### Phase 5 — Preview
-
-**Task 18:** AST → stitch grid (row lengths match computed).
-**Task 19:** SVG renderer with CYC crochet symbols.
-**Task 20:** Fabric texture — not a flat symbol grid; crochet stitches interlock. This is the differentiator; spend time here.
-**Task 21:** Palette: warm craft-paper aesthetic, yarn tones, soft shadows. A notebook page, not a dashboard.
+**T18** AST → stitch grid; row lengths match computed.
+**T19** SVG renderer, CYC UK symbols.
+**T20** Fabric texture — crochet stitches interlock; not a flat symbol grid. The differentiator.
+**T21** Craft-paper aesthetic: warm off-white, yarn tones, thin ink, soft shadow.
 
 ### Phase 6 — Web app
-
-**Task 22:** Two-pane: pattern textarea left, preview + diagnostics right.
-**Task 23:** Dialect toggle, prominent, defaults to UK (Leeds).
-**Task 24:** Live re-verify on keypress, debounced.
-**Task 25:** Click diagnostic → highlight source span.
+**T22** Two-pane: textarea left, preview + diagnostics right.
+**T23** No dialect toggle (UK only). Show "UK terms" as a static label.
+**T24** Live re-verify, debounced.
+**T25** Click diagnostic → highlight source span.
 
 ---
 
-## Files likely to change
+## Files
 
 ```
-stitchcheck/
-├── packages/core/src/
-│   ├── dialect.ts              # Dialect type, detection hints
-│   ├── notation/
-│   │   ├── stitches.ts         # dual UK/US dictionary
-│   │   └── lookup.ts           # (dialect, token) -> StitchOp
-│   ├── parser/
-│   │   ├── tokenise.ts
-│   │   └── parse.ts            # lines, groups, repeats, declared counts
-│   ├── verify/
-│   │   ├── round.ts            # RowState fold + turning chains
-│   │   └── diagnostics.ts      # CR001-CR008
-│   ├── render/
-│   │   ├── grid.ts
-│   │   └── svg.ts
-│   └── __tests__/
-├── apps/web/src/App.tsx
-└── spikes/
-    ├── 001-patterns/
-    ├── 002-library-and-crochet/FINDINGS.md   ← done
-    └── 003-render/
+packages/core/src/
+├── notation/stitches.ts      # UK dictionary
+├── notation/lookup.ts        # lookupUK + CR003 suggestions
+├── parser/tokenise.ts
+├── parser/parse.ts           # lines, groups, repeats, declared counts
+├── verify/row.ts             # RowState fold + turning chains
+├── verify/diagnostics.ts     # CR001-CR007
+├── render/grid.ts
+├── render/svg.ts
+└── __tests__/
+apps/web/src/App.tsx
+spikes/001-patterns/          # Emma's 3 patterns as fixtures
+spikes/003-render/
 ```
 
-## Tests / validation
+## Validation
 
-- **Unit:** every dictionary entry round-trips; every diagnostic has a trigger test and a near-miss test that must NOT trigger.
-- **Golden files:** Emma's 3 patterns become fixtures.
-- **UAT:** she feeds a known-good and a known-bad pattern. **A false positive on the good one is a release blocker** — in a crafting tool, a wrong red squiggle is worse than no tool.
-- **CR007 is heuristic.** If we can't hit >90% precision on turning chains, ship it as a warning, not an error.
+- **Unit:** every dictionary entry round-trips. Every diagnostic has a trigger test *and* a near-miss test that must not trigger.
+- **Golden files:** Emma's 3 patterns are the fixtures; their expected diagnostics are acceptance criteria.
+- **False positives are release blockers.** In a crafting tool a wrong red squiggle destroys trust faster than a missed error.
+- **Usefulness test (new, from "no existing tool"):** show Emma a known-bad pattern and ask whether the output helped. Correct-but-unhelpful is a failed v1.
 
 ## Risks
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| Free competitors already do this | **High** | Preview is the differentiator; don't compete on count-checking alone |
-| Emma doesn't want another tool | **High** | Spike 1 — ask what's actually missing |
-| Turning chains un-inferable | **High** | Explicit per-pattern setting; CR007 as warning |
-| Crochet fabric render looks wrong | **High** | Spike 3; show Emma before building further |
-| Dialect detected wrong, silently | **High** | Always display, always overridable, flag mixed-dialect |
-| Building a commodity validator | Med | Match, don't lead |
+| **No validated pain** — she may not have this problem | **High** | Usefulness test above, before building Phase 5 |
+| Turning chains un-inferable | **High** | Spike 2; `CR007` warning-only; explicit setting if needed |
+| Crochet fabric render looks wrong | **High** | Spike 3 before investing in T20 |
+| Building for a user of one | Med | Fine for v1 — UAT is the point |
+| Preview is a nice-to-have, not a need | Med | Test with Emma before polishing |
 
 ## Open questions
 
-1. UK or US? (blocking)
-2. Rows, rounds, or amigurumi? (blocking — three different verifiers)
-3. What's missing from CrochetMetrics for her? (blocking — don't rebuild solved things)
-4. Phone or desktop? (crocheting on a sofa is a phone use case)
-5. Is the preview for *planning* or for *checking after a row*? Different UI entirely.
+1. Phone or desktop? (crocheting on a sofa is a phone use case — affects Phase 6 entirely)
+2. Is the preview for planning before starting, or checking after each row? Different UI.
+3. Does she want it to *store* patterns, or just check-and-discard?
 
 ## Definition of done for v1
 
-Emma pastes a real pattern she's worked, sees either "all rounds check out" or the exact round that's wrong, and a preview she recognises as the thing she made.
+Emma pastes a real UK row pattern she's worked, sees either "all rows check out" or the exact row that's wrong, and a preview she recognises as the thing she made.

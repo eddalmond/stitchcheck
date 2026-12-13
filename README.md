@@ -1,6 +1,6 @@
 # StitchCheck
 
-A validator for hand-written crochet (and later knitting) patterns. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
+A validator for hand-written crochet patterns in UK notation, worked in rows. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
 
 Think of it as `lean` for fibre-craft patterns — except honest about the fact that arithmetic can't tell whether the thing will fit.
 
@@ -36,4 +36,4 @@ Phase 0 is blocking: we need real patterns from a real knitter before the parser
 
 ## Scope
 
-v1 is **written notation, knitting only, flat pieces**. Crochet is a separate algebra (and UK/US `dc` means different things) — deliberately out of scope until proven otherwise.
+v1 is **UK written notation, worked in rows**. US terms and amigurumi/rounds are deliberately out of scope — `dc` means double crochet in UK but single crochet in US, and that collision is a correctness problem, not a display preference.
