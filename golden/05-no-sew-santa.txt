@@ -1,0 +1,18 @@
+Santa (starting with skin colour)
+R1: Ch 2, 6 sc in second ch from hook (6)
+R2: [Inc] x6 (12)
+R3: [Sc, inc] x6 (18)
+R4-5: [Sc] x18 (18) 2 rounds - change colour to white in last st
+R6: [Sc] x18 (18)
+R7: [Sc, invdec] x6 (12) - change colour to red in last st
+R8: [FLO sc] x12 (12)
+R9: [Sc, inc] x6 (18)
+R10: [Sc] x18 (18)
+R11: [Sc, bo, sc] x6 (18)
+R12: [Sc] x18 (18)
+R13: [Sc, 3dc-bo, sc] x6 (18)
+R14: [Sc] x18 (18)
+R15: [Sc, bo, sc] x6 (18)
+R16: [Sc] x18 (18)
+R17: [Sc, invdec] x6 (12)
+R18: [Invdec] x6 (6)

@@ -31,6 +31,20 @@
     dec:      { consumes: 2, produces: 1, us: true,  uk: true,  height: 1 },
     sc2tog:   { consumes: 2, produces: 1, us: true,  uk: false, height: 1 },
     dc2tog:   { consumes: 2, produces: 1, us: true,  uk: true,  height: 2 },
+    // "invdec" (invisible decrease) is the default decrease in amigurumi and is
+    // used in place of "dec" in most modern toy patterns. Same arithmetic as
+    // dec — 2 stitches in, 1 out. Treated as US-style wording.
+    invdec:   { consumes: 2, produces: 1, us: true,  uk: false, height: 1 },
+    // Bobbles and popcorns: any number of partial dcs worked into ONE stitch
+    // and closed together, so the row's stitch count is unchanged — 1 in,
+    // 1 out. "bo" / "3dc-bo" / "5dc-bo" are the common spellings. The internal
+    // dc count is invisible to the row arithmetic, which is why counting "dc"
+    // inside "3dc-bo" was over-counting three rows of the Santa.
+    bo:       { consumes: 1, produces: 1, us: true,  uk: false, height: 1 },
+    'dc-bo':  { consumes: 1, produces: 1, us: true,  uk: false, height: 1 },
+    pc:       { consumes: 1, produces: 1, us: true,  uk: true,  height: 1 },
+    popcorn:  { consumes: 1, produces: 1, us: true,  uk: true,  height: 1 },
+    bobble:   { consumes: 1, produces: 1, us: true,  uk: true,  height: 1 },
     skip:     { consumes: 1, produces: 0, us: true,  uk: true,  height: 0 }
   };
 
@@ -163,10 +177,13 @@
   function parseLines(text) {
     var out = [];
     text.split(/\r?\n/).forEach(function (raw, i) {
-      // Range: "Rows 8-14:" / "Rnds 10-15:" / "Rounds 8-15:" / "Rnd 3-5:"
+      // Range: "Rows 8-14:" / "Rounds 8-15:" / "Rnds 10-15:" / "R1-5:"
       // Real patterns spell this out — "Round" is far more common than "Rnd",
       // and matching only "Rnd" silently demoted every line of three separate
-      // published patterns to prose. Optional leading bullet handles "- Round 1:".
+      // published patterns to prose. The bare "R" form ("R1:", "R12-14:") is
+      // ubiquitous in modern amigurumi and was missing entirely, which dropped
+      // an entire Santa pattern to zero parsed rows. "R" must be followed by a
+      // digit so it can't swallow prose starting with a stray letter.
       var BULLET = /^[\-\u2022\*\u00b7]\s*/;
       var line = raw.replace(/[\u2018\u2019\u201C\u201D]/g, "'").trim().replace(BULLET, '');
       if (!line) return;
@@ -175,8 +192,7 @@
       var sec = line.match(/^([A-Za-z][A-Za-z0-9 ()]*?):\s*$/);
       if (sec) { out.push({ kind: 'section', name: sec[1].trim(), line: i + 1 }); return; }
 
-      // Range: "Rows 8-14:" / "Rounds 8-15:" / "Rnds 10-15:"
-      var range = line.match(/^(?:Rows?|Rnds?|Rounds?)\s*(\d+)\s*[-\u2013]\s*(\d+)\s*:\s*(.*)$/i);
+      var range = line.match(/^(?:Rows?|Rnds?|Rounds?|R(?=\d))\s*(\d+)\s*[-\u2013]\s*(\d+)\s*:\s*(.*)$/i);
       if (range) {
         var a = +range[1], b = +range[2];
         for (var n = a; n <= b; n++) {
@@ -185,11 +201,12 @@
         return;
       }
 
-      // Single row: "Row 3:" / "Rnd 3:" / "Round 3:" / "Row 1 (bodice):"
+      // Single row: "Row 3:" / "Rnd 3:" / "Round 3:" / "R1:" / "Row 1 (bodice):"
       // The optional parenthetical matters: "Row 1 (bodice):" and
       // "Row 3 (heart edge):" are everywhere in real patterns and were being
-      // swallowed as prose.
-      var one = line.match(/^(?:Rows?|Rnds?|Rounds?)\s*(\d+)\s*(?:\([^)]*\))?\s*:\s*(.*)$/i);
+      // swallowed as prose. Bare "R" needs (?=\d) or it eats any line whose
+      // first word starts with r.
+      var one = line.match(/^(?:Rows?|Rnds?|Rounds?|R(?=\d))\s*(\d+)\s*(?:\([^)]*\))?\s*:\s*(.*)$/i);
       if (one) {
         out.push({ kind: 'row', label: +one[1], body: one[2], line: i + 1 });
         return;
@@ -477,6 +494,24 @@
     // wrongly reports the row as unreadable.
     var chStart = text.match(/\bch\s+(\d+)\b/);
     if (chStart && /from hook|in each ch|into the (?:next )?ch|starting in/.test(text)) {
+      // --- Ring start: "Ch 2, 6 sc in second ch from hook".
+      //
+      // This is NOT a flat starting chain. A short chain (2-4) into which an
+      // explicit NUMBER of stitches is worked is the standard no-sew / magic
+      // ring substitute: the chain forms a loop and the round's width is the
+      // number of stitches worked into it, not the chain length.
+      //
+      // Reading it as a flat chain gave "Ch 2, 6 sc in second ch from hook"
+      // => 2 stitches, when the correct answer is 6. It also cascaded: once
+      // round 1 is wrong, every following round inherits a bad base and the
+      // whole pattern reports as unreadable.
+      var intoChain = text.match(/\b(\d+)\s*(?:sc|dc|hdc|htr|tr)\b[^.]*?\b(?:ch|chain)\b/i);
+      var ring = +chStart[1] <= 4 && intoChain;
+      if (ring) {
+        var ringMade = +intoChain[1];
+        return { produces: ringMade, consumes: 0, understood: true, skipped: skipped };
+      }
+
       var chains = +chStart[1];
       var skip = 1;
       var nth = text.match(/(\d+)(?:st|nd|rd|th)\s+ch/);
@@ -510,7 +545,12 @@
     // The catch is that groups are counted per-SET, not per-stitch, so the
     // inner numbers cannot simply be summed into the running totals the way a
     // flat row can. We evaluate each group inline and fold it in directly.
-    var groupRe = /\(([^()]*)\)\s*(?:x\s*(\d+)|(\d+)\s*(?:times|reps?)|once more|twice)/gi;
+    // Bracket style is a dialect choice, not a semantic one. Plenty of modern
+    // patterns write "[Sc, inc] x6" where others write "(Sc, inc) x6" — same
+    // meaning, and an entire Santa pattern scored zero because only () was
+    // recognised. Square brackets are the ONLY grouping form in some
+    // designers' house style, so this is not a rarity.
+    var groupRe = /[\(\[]([^()\[\]]*)[\)\]]\s*(?:x\s*(\d+)|(\d+)\s*(?:times|reps?)|once more|twice)/gi;
     var g;
     var groupConsumed = 0, groupProduced = 0;
     while ((g = groupRe.exec(text)) !== null) {
@@ -519,10 +559,13 @@
 
       // Count the group's stitches properly, including "sc 2" style counts.
       var gc = 0, gp = 0;
+      // Bobbles first: "3dc-bo" contains "dc" and must be consumed as one
+      // object before the bare-stitch scan counts the dc inside it.
+      inner = inner.replace(/\b\d+\s*dc\s*-?\s*bo\b|\b(?:bo|pc|popcorn|bobble)\b/g, ' bo ');
       inner = inner.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g, function (_, op, n) {
         gc += OPS[op].consumes * (+n); gp += OPS[op].produces * (+n); return ' ';
       });
-      var gre = /\b(sc|dc|hdc|htr|tr|dtr|inc|dec|sc2tog|dc2tog)\b/g, gm;
+      var gre = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, gm;
       while ((gm = gre.exec(inner)) !== null) {
         gc += OPS[gm[1]].consumes; gp += OPS[gm[1]].produces;
       }
@@ -629,7 +672,7 @@
 
     // --- bare operators
     var bare;
-    var bareRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|dec|sc2tog|dc2tog|ss|skip)\b/g;
+    var bareRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|ss|skip)\b/g;
     while ((bare = bareRe.exec(text))) {
       var rec2 = OPS[bare[1]];
       consumes += rec2.consumes;
@@ -646,7 +689,18 @@
 
     // --- strip known filler. 'turn' and the turning chain are instructions,
     // not arithmetic, and must never mark a row as unparseable.
-    var filler = /\b(and|in|the|a|an|each|st|sts|stitch|stitches|ch|chain|chains|from|hook|next|to|of|with|into|then|all|across|row|rows|rnd|rnds|round|rounds|space|sp|beg|beginning|first|last|same|both|layers|worked|work|turn|turning|starting|end|at|is|it|on|off|tie|fasten|aside|set|lightly|stuff|marker|place|continue|through|insert|again|once|more|repeat|times|twice|every|other|skip|2nd|3rd|4th|1st)\b/g;
+    //
+    // The same is true of a whole class of side-instructions that routinely
+    // trail a row's stitch count: "– change colour to white in last st",
+    // "fasten off", "stuff lightly", "do not join". These leave unmatched WORDS
+    // behind but contribute zero stitches. Treating any leftover word as
+    // "I don't understand this row" made the Santa's rounds 4-7 report as
+    // unreadable even though their arithmetic was exactly right.
+    //
+    // Critically: no stitch-shaped word may appear in this list. If a leftover
+    // mentions sc/dc/inc/dec, the arithmetic genuinely may be incomplete and
+    // the row must stay uncertain.
+    var filler = /\b(and|in|the|a|an|each|st|sts|stitch|stitches|ch|chain|chains|from|hook|next|to|of|with|into|then|all|across|row|rows|rnd|rnds|round|rounds|space|sp|beg|beginning|first|last|same|both|layers|worked|work|turn|turning|starting|end|at|is|it|on|off|tie|fasten|aside|set|lightly|stuff|marker|place|continue|through|insert|again|once|more|repeat|times|twice|every|other|skip|2nd|3rd|4th|1st|change|colour|color|white|red|black|yellow|blue|green|pink|grey|gray|brown|cream|new|yarn|join|do|not|rounds|this|that|last|only|front|back|loop|loops|flo|blo|invisible|visible|body)\b/gi;
     var leftovers = text.replace(bareRe, ' ')
       .replace(filler, ' ')
       .replace(/[\d,.:;*()\-\u2013]/g, ' ')
