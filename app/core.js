@@ -661,22 +661,44 @@
       // was simply carried forward.
       var carriedSizes = null;
       if (!isMulti && current.multiSize) {
-        // Look back for the most recent row with a per-size vector. If that row
-        // was only applicable to some sizes ("(-, -, 64)"), keep looking further
-        // back for the missing ones — a row that says "Sc in each st around"
-        // still applies to every size, so every size needs a width to carry.
-        var depth = Math.max(3, current.rows.length);
-        var filled = new Array(current.rows.length ? 3 : 0).fill(null);
-        for (var bi = current.rows.length - 1; bi >= 0 && depth > 0; bi--, depth--) {
-          var r = current.rows[bi];
-          var vec = r.computedSizes || r.sizes;
+        // Carry the most recent per-size vector forward.
+        //
+        // A dash means "this size takes the same number as the size before it"
+        // in most published patterns — "42 (-, 56)" is read by a crocheter as
+        // "newborn 42, baby 42, child 56". It does NOT mean the size is absent.
+        // Treating it as absent made the baby size silently revert to an older,
+        // smaller row, so round 9 reported 36 for a hat whose round 6 was 36
+        // and whose round 7 was 42.
+        //
+        // Resolve the dash to the nearest preceding real number in the SAME
+        // vector first, and only look further back if the whole vector is
+        // missing (a range like "Rounds 9-20" with no counts).
+        var filled = null;
+        for (var bi = current.rows.length - 1; bi >= 0; bi--) {
+          var vec = current.rows[bi].computedSizes;
           if (!vec) continue;
-          for (var vi = 0; vi < vec.length; vi++) {
-            if (filled[vi] == null && vec[vi] != null) filled[vi] = vec[vi];
-          }
-          if (filled.every(function (x) { return x != null; })) break;
+          filled = vec.slice();
+          break;
         }
-        if (filled.some(function (x) { return x != null; })) carriedSizes = filled;
+        if (filled) {
+          // Fill gaps from the left: a dash inherits the previous size's number.
+          var lastSeen = null;
+          for (var vi = 0; vi < filled.length; vi++) {
+            if (filled[vi] != null) lastSeen = filled[vi];
+            else if (lastSeen != null) filled[vi] = lastSeen;
+          }
+          // Anything still empty: look further back for a row that had it.
+          if (filled.some(function (x) { return x == null; })) {
+            for (var bj = current.rows.length - 1; bj >= 0; bj--) {
+              var vv = current.rows[bj].computedSizes;
+              if (!vv) continue;
+              for (var vj = 0; vj < filled.length; vj++) {
+                if (filled[vj] == null && vv[vj] != null) filled[vj] = vv[vj];
+              }
+            }
+          }
+        }
+        if (filled && filled.some(function (x) { return x != null; })) carriedSizes = filled;
       }
       if (carriedSizes && !isMulti) {
         var perSizeCarried = carriedSizes.map(function (w) {
@@ -720,6 +742,28 @@
           if (e.multi) return e.produces[i] != null ? e.produces[i] : null;
           return e.understood ? e.produces : null;
         });
+        // Store the RESOLVED vector on every multi-size row, so the row after it
+        // inherits real numbers rather than dashes. Without this, one "(-, -, 64)"
+        // row hands a vector full of holes to everything downstream, and the
+        // holes get filled from older, smaller rows.
+        if (isMulti) {
+          var resolvedVec = perSize ? perSize.slice() : sizes.slice();
+          var lastKnown = null;
+          for (var ri = 0; ri < resolvedVec.length; ri++) {
+            if (resolvedVec[ri] != null) lastKnown = resolvedVec[ri];
+            else if (lastKnown != null) resolvedVec[ri] = lastKnown;
+          }
+          // Anything still empty inherits the previous row's already-resolved value.
+          if (prevRow && prevRow.computedSizes) {
+            for (var rj = 0; rj < resolvedVec.length; rj++) {
+              if (resolvedVec[rj] == null && prevRow.computedSizes[rj] != null) {
+                resolvedVec[rj] = prevRow.computedSizes[rj];
+              }
+            }
+          }
+          perSize = resolvedVec;
+        }
+
         // A multi-size row is only "verified" if EVERY applicable size we can
         // compute agrees with its declared count. One agreeing size proves
         // nothing, and inapplicable sizes prove nothing either way.
