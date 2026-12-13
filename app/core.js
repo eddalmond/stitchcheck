@@ -315,6 +315,13 @@
       // that matters: it is the number of stitches for each size. Dropping it
       // would leave a multi-size row with only its first count.
       var isSizeList = /^\s*\d+\s*,\s*(?:\d+|-)\s*(?:,\s*(?:\d+|-)\s*)?$/.test(inner);
+      // A parenthetical that BEGINS with a number is a stitch count, never a
+      // repeat group: "(18 sc)", "(6)", "(19 sts)". Kept here by mistake and
+      // then scanned as a bare operator, "(18 sc)" contributed a phantom
+      // stitch — every row that printed its count alongside a repeat group came
+      // out one too high.
+      var isCount = /^\s*\d+\s*(?:sts?|stitches|sc|dc|hdc|htr|tr)?\s*$/.test(inner);
+      if (isCount) return ' ';
       if (isSizeList) return ' [' + inner + '] ';      // size list: keep, tagged
       if (countsAs) return ' <' + inner + '> ';        // "counts as dc": arithmetic
       if (hasOp && !isRemark) return ' (' + inner + ') ';   // arithmetic: keep

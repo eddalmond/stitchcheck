@@ -55,3 +55,15 @@ reported as "as printed" or "not sure" rather than guessed. See
 `docs/real-patterns.md` for every defect the exercise exposed.
 
 Run `node app/test-golden.js` before and after any parser change.
+
+## Where it runs
+
+Live on the homelab: **http://192.168.4.42:8100**
+
+- Static files only — `index.html`, `core.js`, `render.js` in `/home/edd/stitchcheck`
+- systemd unit `stitchcheck.service`, user `edd`, `Restart=always`, enabled at boot
+- Serves via `python3 -m http.server` (no backend, no network calls from the page)
+- Homer tile: "StitchCheck - Check a Crochet Pattern"
+- Redeploy: `scp app/{index.html,core.js,render.js} edd@192.168.4.42:~/stitchcheck/`
+- Verify live: `node deploy/verify-live.js` (loads the real URL, types a pattern,
+  reads back the verdict — a 200 on index.html proves nothing)
