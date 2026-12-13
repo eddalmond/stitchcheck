@@ -1,122 +1,157 @@
-# StitchCheck — Crochet Pattern Validator: Plan v5
+# StitchCheck — Crochet Pattern Validator + Visualiser: Plan v6
 
-> **Status:** Disposable. v5 supersedes v4. **The headline feature changed.**
+> **Status:** Disposable. v6 supersedes v5. **Two headline features, not one.**
+> Driven by a real pattern (see `docs/sample-pattern-01.md`). That sample invalidated six v5 assumptions. Read the sample findings before this plan.
 
-**Goal:** Emma pastes in a crochet pattern she found online. StitchCheck tells her **how many stitches every row should have**, flags rows that don't reconcile, and previews the fabric.
+**Goal:** Emma pastes in a crochet pattern she found online. StitchCheck tells her **how many stitches every row should have**, flags rows that don't reconcile, and **draws the fabric**.
 
-**SME / UAT:** Emma. UK terms. Rows. Phone/tablet. Most patterns have no printed counts, some do.
-**Delivery:** Mobile-first web page. Paste in, read out.
+**SME / UAT:** Emma. Phone/tablet. Pastes from Pinterest/blog.
+**Delivery:** Mobile-first static web page. Paste in, read out, see it.
 
 ---
 
-## The headline feature: report the counts
+## What the real pattern changed
 
-v4 treated printing row counts as a *diagnostic detail*. It should be **the product**.
+Emma's sample (`docs/sample-pattern-01.md`) is **arithmetically correct on all 24 lines**. It also breaks v5 in six places:
 
-Most free Pinterest/blog patterns don't tell you how many stitches you should have. Crocheters count by hand, write it in the margin, and lose track. Recentring on:
+| # | v5 assumed | Reality |
+|---|---|---|
+| 1 | UK terms only | Sample is **US** (`sc`, `inc`, `dec`, `MR`). A UK-only parser rejects it at line 1. |
+| 2 | Rows only | Sample has **rows AND rounds** — panels in rows, beard in a magic ring with `*...* repeat from * once more`. |
+| 3 | Counts usually absent | Sample prints `(N sts)` on **every reconstructible line**. |
+| 4 | `inc` is 1→2 | `inc in next 3 sts` is **1 cons/1 prod each, repeated** — appears 18×. Also `dec twice`, `inc twice`. |
+| 5 | One op per comma | `Inc twice` and `*...* once more` are **multipliers**, and `inc in next 3 sts` is a scoped repeat. |
+| 6 | Every line is instruction | Most text is prose: `Tie off.` `Stuff lightly.` `Set aside.` `Place a stitch marker...` |
+
+**Consequence:** a parser that errors on unexpected text is dead on arrival. **Graceful skipping is priority one**, not a nicety. Unknown prose → `skipped` line, never a hard failure.
+
+---
+
+## The two headline features
+
+### A. Report the counts (validator)
+
+Most free Pinterest/blog patterns don't tell you how many stitches you should have. Emma counts by hand and loses track.
 
 ```
-Row 1   ch 31, dc in 2nd ch from hook      30 sts
-Row 2   ch 1, turn, dc across              30 sts
-Row 3   ch 1, turn, dc 4, inc, dc 20        31 sts
-Row 4   ch 1, turn, dc 5, inc, dc 20        32 sts
+Row 1   ch 8, sc in 2nd ch from hook       7 sts
+Row 2   inc twice, sc 3, inc twice        11 sts
+Row 3   inc twice, sc 7, inc twice        15 sts
 ```
 
-**That's the whole product.** The pattern didn't say any of those numbers. StitchCheck did.
+When the pattern *does* print counts, we check them. When it doesn't, we supply them. **Same table either way** — that's the product.
 
-Everything else — errors, drift, preview — hangs off this. It also works with **zero** printed counts, which is the common case.
+### B. Draw the fabric (visualiser)
 
-### The trust problem (and why it must be designed, not ignored)
+A shape she recognises. This is not decoration — it does three jobs the validator can't do alone:
+
+1. **It's the parser's debugger.** If the render is 21 stitches wide at row 14 and the pattern says 21, that's independent confirmation. Without it, the only evidence my parser is right is my parser saying so.
+2. **It's dialect-proof.** Shape doesn't care whether you call it `sc` or `dc` — one stitch is one stitch. If the silhouette is right, the tool understood, even if the vocabulary differs.
+3. **It makes uncertainty visible.** `uncertain` becomes a **jagged edge**, not a warning icon. She sees where it went wrong instead of reading about it.
+
+**The two features reinforce each other.** Numbers without a picture are untrustworthy; a picture without numbers is a doodle. Together, each one audits the other.
+
+### Render mode — decision needed
+
+| Mode | What it looks like | Cost | Risk |
+|---|---|---|---|
+| **Grid** | Each stitch a cell. Honest, exact, shows count and structure. Looks like a spreadsheet. | Low | Doesn't look like crochet |
+| **Symbol chart** | Real CYC crochet symbols, like the Pinterest diagrams she reads | 3–4× | Every stitch type needs an accurate symbol; wrong symbols are worse than none |
+| **Hybrid** | Grid for counting, symbol overlay for stitch type | Medium | Best of both, more work |
+
+**Provisional: Hybrid, built grid-first.** Ship the grid, add symbols on top. But this is Emma's call — if what she wants is the chart look, grid-only is wasted work. **Ask her with a sketch of each.**
+
+---
+
+## The trust problem (load-bearing)
 
 A computed count is only as trustworthy as every row before it. If row 3 is wrong, rows 4–20 are confidently wrong.
 
-So every reported count carries a trust marker:
+Every reported count carries a marker:
 
-| Marker | Meaning |
-|---|---|
-| **confirmed** | Reconciles with the printed count on this line |
-| **computed** | Derived, and every preceding row reconciled cleanly |
-| **uncertain** | Derived, but an earlier row was unverifiable or flagged |
-
-Visually: `30 sts` vs `30 sts` vs `30 sts ⚠`. **Never show an unqualified number** once confidence has broken upstream.
-
-This is the same honesty valve as before, now load-bearing.
-
----
-
-## Modes, restated
-
-| Mode | Printed counts | What we report |
+| Marker | Meaning | In the render |
 |---|---|---|
-| **Anchored** | Most rows have `(N)` | Counts, marked **confirmed**, plus any mismatches |
-| **Unanchored** | Few or none | Counts, marked **computed**, plus drift/shape observations |
-| **Mixed** | Some rows | Both — the common real case. Handle it properly. |
+| **confirmed** | Reconciles with the printed count on this line | Solid edge |
+| **computed** | Derived, every preceding row reconciled cleanly | Solid edge |
+| **uncertain** | Derived, but an upstream row was unverifiable or flagged | **Jagged edge** |
 
-Mode is **detected, not chosen**. The banner still says which, but quietly — because in both cases Emma gets the thing she came for: the numbers.
+**Never show an unqualified number** once confidence has broken upstream.
 
----
-
-## Mobile-first (this changes the whole UI)
-
-She's on a phone or tablet. That means:
-
-- **Single column.** No two-pane layout. Verdict and counts first, preview below (or on a tab).
-- **Paste is the primary action.** Big target, auto-focus, `inputmode` set appropriately.
-- **Counts as a scrollable table**, sticky row numbers, generous tap targets.
-- **One row per line** is how she'll read it, mirroring the pattern.
-- **No hover states.** Everything must work with a thumb.
-- **Font size ≥16px on the paste box** or iOS zooms on focus and the page jumps.
-- **Works offline after first load.** A static PWA shell is cheap and means it works on a sofa with bad wifi.
+**Note from the sample:** `Row 1: ch 8, starting in 2nd ch from hook, sc in each ch (7 sts)` — the chain isn't a stitch row, and `2nd ch from hook` costs one. An off-by-one at row 1 poisons all 21 rows. **Chain-start parsing is a correctness hotspot, not a detail.**
 
 ---
 
-## What we're NOT building
+## Dialect: dual, with a switch
 
-| Cut | Why |
-|---|---|
-| OCR / screenshot input | She pastes. Don't build vision for an assumption. |
-| URL fetching | Same; also avoids scraping and paywall issues. |
-| Ad-text stripping | Fallout of paste-only. |
-| US dialect | UK only. `CR003` catches US patterns usefully. |
-| Rounds / amigurumi | Rows only. Different verifier. |
-| Charts | Written notation. |
-| Storage / accounts / backend | Check-and-discard. Patterns never leave her device. |
+The sample is US. Emma says UK. Both must work.
 
-**Still a static browser app. No backend, ever, for v1.**
-
----
-
-## Model
-
-```ts
-type UkStitchOp = {
-  token: string;
-  consumes: number;
-  produces: number;
-  height: 0|1|2|3;   // ch=0, dc=1, htr=2, tr=3
-};
-
-type Confidence = 'confirmed' | 'computed' | 'uncertain';
-
-type RowReport = {
-  line: number;
-  label: string | null;        // 'Row 3'
-  computedCount: number | null;
-  declaredCount: number | null;
-  confidence: Confidence;
-  turningChain: 'counts' | 'does-not-count' | 'unspecified';
-  notes: Diagnostic[];
-};
-
-type PatternReport = {
-  mode: 'anchored' | 'unanchored' | 'mixed';
-  rows: RowReport[];
-  diagnostics: Diagnostic[];
-  overall: 'clean' | 'problems' | 'partial';
-};
+```
+US: sc  dc  hdc  tr   sl st  inc  dec
+UK: dc  tr  htr  dtr  ss     inc  dec
 ```
 
-`confidence` propagates forward: once a row is `uncertain`, every subsequent derived row inherits it until re-anchored by a printed count that happens to match.
+US `sc` == UK `dc` == 1 consume / 1 produce. **The arithmetic is identical; only the name and height description differ.**
+
+- **Dialect detection** from vocabulary fingerprint (`sc`+`hdc` → US; `dc`+`htr` → UK).
+- **Explicit toggle** always available, defaulting to detection.
+- **Mixed or ambiguous** → pick by majority, banner states the assumption, one tap to flip.
+- `CR003` becomes "this looks US, want me to switch?" not "unknown abbreviation".
+- **Height matters for the render only** (symbol height / row spacing), not for counting.
+
+UK stitch heights I had wrong in v5: `tr` is 3, not 2. Fixed below.
+
+---
+
+## Rows and rounds
+
+Both supported. The sample needs it.
+
+| Construct | Example | Handling |
+|---|---|---|
+| Row | `Row 3: ... ch 1, turn` | Flat. Fold across width. |
+| Range | `Rows 8-14: sc in each st (21 sts)` | Expand to 7 identical rows |
+| Round (flat-ish) | `Rnd 3: sc, inc, sc 3...` | Same fold, no turn |
+| Round (spiral, MR start) | `Rnd 1: work 6 sc into a MR` | Fold with **initial width 0**, not 1 |
+| Join-and-turn round | `...through both layers. Continue to round 16` | `CR010` — the geometry changes, we can't infer it |
+
+**Magic ring = width 0 → 6.** Different initial state from a chain start. Both needed.
+**Cross-section transitions** (`flatten top edge, insert hook through both layers`) are declared un-inferable → `CR010`, stated never guessed.
+
+---
+
+## Grammar (v6 — what the sample actually requires)
+
+```
+line        := [label] ":" body
+label       := "Row" N | "Rows" N "-" M | "Rnd" N | "Rnds" N "-" M
+body        := segment ("," segment)*
+segment     := repeat | scopedRepeat | atom | prose
+atom        := [count] op
+repeat      := "*" body "*" ("once more" | "x" N | "repeat" N "times")
+scopedRepeat:= atom "in next" N "sts"        # 'inc in next 3 sts' = 3 × (1→2)
+multiplier  := "twice" | "x" N | N "times"   # postfix on any atom
+prose       := anything else → skipped, logged, never fatal
+```
+
+**Postfix multipliers are the trap:** `Inc twice` = two `inc` (consumes 2, produces 4). `Dec twice` likewise. These change the count and are trivially mis-parsed as a single op.
+
+**`inc in next 3 sts`** = three separate `inc` over three stitches: consumes 3, produces 6. Verified against the sample: row 4 `Sc, inc in next 3 sts, sc 2, inc in next 3 sts, sc` over 10 → 16. ✓
+
+### Prose handling (priority one)
+- Matched against a known-prose dictionary (`tie off`, `set aside`, `stuff lightly`, `weave in`, `fasten off`, `place a stitch marker`...).
+- Unknown text → **skipped line**, shown greyed in the table as "not an instruction", never an error.
+- A line with *some* parseable ops and *some* prose → parse the ops, skip the rest, note it.
+
+---
+
+## Correctness evidence from the sample
+
+Manually verified, all 24 lines reconcile:
+
+**Panels (21 rows)** — 7→11→15→17→19→19→21→(21×7)→19→19→17→15→11→7→5. Every printed count matches.
+**Beard (9 unique rows)** — 6→8→10→16→22→28→34→34→40→(40×6). Every printed count matches.
+
+This is a **golden file**. It is also a warning: a correct pattern gives the validator nothing to find. **On a clean pattern the visualiser is the whole deliverable.** That's why both features matter.
 
 ---
 
@@ -127,156 +162,166 @@ type PatternReport = {
 |---|---|
 | `CR001` | Row works more stitches than available |
 | `CR002` | Row works fewer stitches than available |
-| `CR003` | Unknown abbreviation, UK-aware (`sc` → `dc`) |
-| `CR004` | Unbalanced parentheses/brackets |
-| `CR005` | Repeat count doesn't divide the width |
 | `CR006` | Declared ≠ computed — **names both numbers** |
+| `CR005` | Repeat count doesn't divide the width |
 
 ### Warnings — might be wrong, don't know
 | Code | Meaning |
 |---|---|
+| `CR003` | Vocabulary looks like the other dialect — offer switch, don't reject |
+| `CR004` | Unbalanced `*` / `()` / `[]` |
 | `CR007` | Turning chain inconsistency |
 | `CR008` | Drift in a straight section |
 | `CR009` | Implausible shape trajectory |
-| `CR010` | Unverifiable row — **stated, never guessed** |
+| `CR010` | **Unverifiable — stated, never guessed** (cross-section joins, unclear phrases) |
 
-Nothing outside `CR001`–`CR006` is ever presented as "this pattern is broken".
-
----
-
-## Spikes (still blocking)
-
-### Spike 1 — Emma's 3 real patterns
-Now with a sharper question: **which rows print counts, and what do they look like?**
-- Are counts printed as `(18)`, `- 18 sts`, `[18]`? Format matters for parsing.
-- Are they on every row, first few rows, or just section ends?
-- Line prefix style: `Row 1:` / `Rnd 1:` / numbered list / bare lines?
-- How does it look when pasted on a phone — line-wrapped mid-row?
-
-**This decides how well anchored detection works, which decides the confidence display.**
-
-### Spike 2 — turning chains
-Hand-label 10 UK row patterns. `ch 1` before `dc` → doesn't count; `ch 3` before `tr` → counts. Ambiguous → `CR007` warning, never error.
-
-### Spike 3 — render legibility **on a phone**
-Changed: view it on a phone screen, not a desktop. A 20-stitch swatch at phone width may be unusable. If it is, the preview becomes a zoom/pan surface or gets cut from v1.
+Nothing outside `CR001`–`CR006` is presented as "this pattern is broken".
 
 ---
 
-## Tasks
+## Model
+
+```ts
+type Dialect = 'UK' | 'US';
+
+type StitchOp = {
+  token: string;
+  consumes: number;
+  produces: number;
+  height: 0|1|2|3;      // ch=0, dc/sc=1, htr/hdc=2, tr=3, dtr=4
+  dialect: Dialect | 'both';
+};
+
+type Confidence = 'confirmed' | 'computed' | 'uncertain';
+
+type RowReport = {
+  line: number;
+  label: string | null;          // 'Row 3', 'Rows 8-14'
+  expandedFrom: string | null;   // 'Rows 8-14' when this is one of 7
+  kind: 'row' | 'round' | 'chain-start' | 'prose' | 'unverifiable';
+  initialWidth: number | null;   // 0 for magic ring, null for chain-start
+  computedCount: number | null;
+  declaredCount: number | null;
+  confidence: Confidence;
+  turningChain: 'counts' | 'does-not-count' | 'unspecified';
+  skipped: string[];             // prose spans we ignored
+  notes: Diagnostic[];
+};
+
+type PatternReport = {
+  dialect: Dialect;
+  dialectBasis: 'detected' | 'user' | 'assumed-majority';
+  mode: 'anchored' | 'unanchored' | 'mixed';
+  rows: RowReport[];
+  diagnostics: Diagnostic[];
+  overall: 'clean' | 'problems' | 'partial';
+};
+```
+
+`confidence` propagates forward: once a row is `uncertain`, every subsequent derived row inherits it until re-anchored.
+
+---
+
+## Mobile-first
+
+- **Single column.** Verdict, counts, then render (tab or scroll).
+- **Paste is the primary action.** Auto-focus, ≥16px font or iOS zooms and the page jumps.
+- **Counts table scrollable**, sticky row labels, trust markers inline.
+- **No hover states** — thumb-only.
+- **PWA shell**, works offline after first load.
+- **Render at phone width is an open risk** (Spike 3). A 21-stitch row on a phone may need zoom/pan.
+
+---
+
+## Phases
 
 ### Phase 1 — Skeleton
-**T1** Monorepo (`packages/core`, `apps/web`). `tsc --noEmit` clean.
-**T2** Core + vitest, smoke test.
+**T1** Monorepo (`packages/core`, `apps/web`), `tsc --noEmit` clean.
+**T2** Core + vitest smoke test.
 
-### Phase 2 — Dictionary
-**T3** `UkStitchOp` + v1 dictionary.
-**T4** `lookupUK`, case-insensitive; `dc2tog` is one op.
-**T5** `CR003` UK-aware suggestion.
+### Phase 2 — Dictionary (dual dialect)
+**T3** `StitchOp` + UK/US tables with paired tokens.
+**T4** `lookup(token, dialect)`, case-insensitive; `dc2tog` is one op.
+**T5** Dialect fingerprint detection + confidence.
+**T6** `CR003` offer-switch, never reject.
 
-### Phase 3 — Parser
-**T6** Tokenise: commas, whitespace, trailing `(N)`.
-**T7** Count prefixes: `3 dc`.
-**T8** Groups: `(dc, inc) x 6`, `*dc 2, inc* rep`, `[...]`.
-**T9** Line prefixes: `Row 3:`, `Rows 7-12:`, bare lines.
-**T10** Declared-count capture, optional, multiple formats.
+### Phase 3 — Parser (sample-driven)
+**T7** Line splitting + label parsing (`Row`, `Rows N-M`, `Rnd`, `Rnds N-M`, bare).
+**T8** Tokenise: commas, whitespace, trailing `(N sts)` / `(N)` / `- N sts`.
+**T9** Count prefixes: `sc 3` vs `3 sc`.
+**T10** **Postfix multipliers**: `twice`, `x N`, `N times`.
+**T11** **Scoped repeat**: `inc in next N sts` → N × inc.
+**T12** Star repeats: `*...* repeat from * once more`, `*...* x N`.
+**T13** Parenthetical groups `(dc, inc) x 6`, `[...]`.
+**T14** **Prose dictionary + graceful skip.** Unknown text never fatal.
+**T15** Declared-count capture, multiple formats, optional.
+**T16** Row range expansion (`Rows 8-14` → 7 rows).
 
-### Phase 4 — Verifier + counts (the core)
-**T11** Fold a flat row → `computedCount`.
-**T12** Thread counts across rows → `RowReport[]`.
-**T13** Mode detection: anchored / unanchored / mixed.
-**T14** **Confidence propagation** — `confirmed` → `computed` → `uncertain` across rows. Test: break row 3, assert rows 4+ are `uncertain`.
-**T15** Re-anchoring: a printed count that matches restores `confirmed`.
-**T16** `CR006` declared vs computed, both numbers.
-**T17** `ch 1, turn` — 0 consumed, 0 produced.
-**T18** `ch 3 (counts as first tr)` — produces 1.
-**T19** `CR007` inconsistency — warning.
-**T20** `skip`. `dc 2, skip 1, dc 2` consumes 5.
-**T21** `CR010` unresolvable → `computedCount: null`, confidence `uncertain`.
-**T22** `CR008` drift detection.
-**T23** `CR009` implausible trajectory — generous thresholds.
+### Phase 4 — Verifier
+**T17** Fold a flat row → `computedCount`.
+**T18** Initial width: chain-start vs magic ring (0).
+**T19** Thread counts → `RowReport[]`.
+**T20** Mode detection (anchored/unanchored/mixed).
+**T21** **Confidence propagation** + re-anchoring. Test: break row 3 → rows 4+ `uncertain`.
+**T22** `CR006` declared vs computed, both numbers.
+**T23** `ch 1, turn` = 0/0. `ch 3 (counts as first tr)` = produces 1.
+**T24** `CR007` turning chain warning.
+**T25** `skip`, `ss`, `dc2tog` arithmetic.
+**T26** `CR010` unresolvable → `computedCount: null`, `uncertain`.
+**T27** `CR008` drift, `CR009` trajectory (generous thresholds).
 
-### Phase 5 — Preview
-**T24** AST → stitch grid.
-**T25** SVG renderer, CYC UK symbols.
-**T26** Fabric texture — the differentiator.
-**T27** **Phone-width legibility pass.** May force zoom/pan or a cut.
-**T28** Craft-paper palette: warm off-white, yarn tones, thin ink, soft shadow.
+### Phase 5 — Visualiser
+**T28** AST → stitch grid (width per row, alignment).
+**T29** Grid renderer, SVG.
+**T30** Confidence → solid vs **jagged** edge.
+**T31** Stitch symbols on top of grid (hybrid mode).
+**T32** Fabric texture / craft-paper palette.
+**T33** **Phone-width legibility pass.** May force zoom/pan or symbol-only.
 
 ### Phase 6 — Mobile web app
-**T29** Single-column mobile layout. Paste box first, auto-focused, 16px+ font.
-**T30** Counts table — sticky row labels, tap targets, trust markers.
-**T31** Mode banner, understated.
-**T32** Live re-verify, debounced.
-**T33** Tap diagnostic → scroll to and highlight source line.
-**T34** PWA shell for offline use.
+**T34** Single-column layout, paste box auto-focused, 16px+.
+**T35** Counts table, sticky labels, tap targets, trust markers.
+**T36** Render tab with zoom.
+**T37** Mode + dialect banner, understated, one-tap flip.
+**T38** Live re-verify, debounced.
+**T39** Tap diagnostic → highlight source line.
+**T40** PWA shell.
 
 ---
 
-## Files
+## Golden files
 
-```
-packages/core/src/
-├── notation/stitches.ts       # UK dictionary
-├── notation/lookup.ts         # lookupUK + CR003
-├── parser/tokenise.ts
-├── parser/parse.ts            # lines, groups, repeats, optional counts
-├── verify/row.ts              # fold + turning chains
-├── verify/mode.ts             # anchored/unanchored/mixed
-├── verify/confidence.ts       # trust propagation + re-anchoring
-├── verify/drift.ts            # CR008, CR009
-├── verify/diagnostics.ts      # CR001-CR010
-├── render/grid.ts
-├── render/svg.ts
-└── __tests__/
-apps/web/src/App.tsx          # static, mobile-first
-spikes/001-patterns/
-spikes/003-render/
-```
-
-## UK row stitch dictionary (v1)
-
-| Token | Consumes | Produces | Height | Name |
-|---|---|---|---|---|
-| `ch` | 0 | 1 | 0 | chain |
-| `ss` | 1 | 0 | 0 | slip stitch |
-| `dc` | 1 | 1 | 1 | double crochet |
-| `htr` | 1 | 1 | 2 | half treble |
-| `tr` | 1 | 1 | 2 | treble |
-| `dtr` | 1 | 1 | 3 | double treble |
-| `dc2tog` | 2 | 1 | 1 | dc 2 together |
-| `tr2tog` | 2 | 1 | 2 | tr 2 together |
-| `dc3tog` | 3 | 1 | 1 | dc 3 together |
-| `inc` | 1 | 2 | 1 | 2 dc in same st |
-| `dec` | 2 | 1 | 1 | decrease |
-| `skip` | 1 | 0 | — | skip |
+| File | Content | Assertion |
+|---|---|---|
+| `sample-pattern-01` | Emma's crab/gnome-style pattern (24 lines, US) | All counts match printed; dialect detected US; prose skipped cleanly; `Rows 8-14` expands to 7 |
+| `sample-01-broken` | Same with one stitch removed from row 3 | Rows 4+ `uncertain`; `CR006` on row 3 |
+| `sample-01-uk` | Transposed to UK terms | Same counts, dialect detected UK |
+| `sample-01-uncounted` | Counts stripped out | Counts computed, none `confirmed` |
 
 ---
-
-## Validation
-
-- **Unit:** every dictionary entry round-trips. Every diagnostic has a trigger test *and* a near-miss test.
-- **Golden files:** Emma's 3 patterns → expected per-row counts are the acceptance criteria. **The counts table is the thing to check, more than the errors.**
-- **False positives are release blockers.**
-- **Honesty test:** break a pattern early and confirm every later count reads `uncertain`, not a bare number.
-- **Usability test:** hand Emma her phone, paste a pattern, see if she finds the counts without being told where they are.
 
 ## Risks
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| Counts are confidently wrong when an early row breaks | **High** | Confidence propagation (T14); never a bare number |
-| Phone-width preview unusable | High | Spike 3 on a phone; cut to zoom/pan or drop from v1 |
-| Turning chains un-inferable | High | `CR007` warning; explicit setting fallback |
-| No validated pain | Medium | Usefulness test; she may just want the numbers, which is fine |
-| Scope creep (OCR, URLs) | Medium | Cut above; revisit only with evidence |
+| **Prose-heavy patterns break the parser** | **High** | T14 graceful skip; prose never fatal; grey in table |
+| Counts confidently wrong upstream | High | Confidence propagation; jagged render edge |
+| Render symbol set wrong for a stitch | High | Grid first; symbols only where the op is confidently identified |
+| Phone-width render unusable | High | Spike 3 at phone width; zoom/pan fallback |
+| Dialect misdetection | Medium | Banner + one-tap flip; arithmetic is identical anyway |
+| Turning chains un-inferable | Medium | `CR007` warning only |
+| Scope creep | Medium | No OCR, no URL fetch, no accounts, no backend |
 
-## Open questions
+---
 
-1. How does she get the pattern text out of Pinterest on a phone — select-and-copy, or does it come from a blog link? (Affects paste affordance.)
-2. Would she want to screenshot the pattern *and* the counts table, to refer to later? Cheap to add (nothing leaves the device).
-3. Does she count as she goes, or only trust the pattern? (Tells us whether the table is a reference or a correction.)
+## Open questions (now fewer)
+
+1. **Which render mode does she want** — grid, symbols, or hybrid? Show her a sketch of each.
+2. Where do her patterns come from — mostly US-notation Pinterest, or UK blogs? (Sets the dialect default.)
+3. Does she count as she goes and wants to check, or just wants the numbers supplied?
+
+---
 
 ## Definition of done for v1
 
-Emma pastes a Pinterest pattern on her phone and gets, for every row, the number of stitches it should have — with an honest marker when we're not sure — plus a preview she recognises.
+Emma pastes a pattern on her phone. She gets, for every row: the stitch count it should have, an honest marker when it isn't sure, and **a picture of the shape that matches the numbers**. Her own pattern is a golden test that passes.
