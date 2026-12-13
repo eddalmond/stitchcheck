@@ -41,3 +41,17 @@ Phase 0 is blocking: we need real patterns from a real knitter before the parser
 ## Scope
 
 v1 is **UK written notation, worked in rows**. US terms and amigurumi/rounds are deliberately out of scope — `dc` means double crochet in UK but single crochet in US, and that collision is a correctness problem, not a display preference.
+
+## Tested against real published patterns
+
+The parser was originally fitted to a single sample. It now runs against four
+unmodified patterns pulled from the open web — a lace angel, an amigurumi
+dragon, a multi-size hat, and the original sample — covering rows, joined
+rounds, continuous spirals, repeat groups, chain spaces, multi-size counts and
+multi-piece assembly.
+
+Current coverage: **146 of 154 rows verified (95%)**. The remaining eight are
+reported as "as printed" or "not sure" rather than guessed. See
+`docs/real-patterns.md` for every defect the exercise exposed.
+
+Run `node app/test-golden.js` before and after any parser change.

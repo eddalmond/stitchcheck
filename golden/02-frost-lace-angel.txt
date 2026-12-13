@@ -1,0 +1,25 @@
+Frost Lace Angel Ornament (inspiredsrecipes.com)
+US terms. Source: https://inspiredsrecipes.com/frost-lace-angel-ornament-crochet-pattern/
+Style: rows + rounds, joined rounds, multi-piece, chain spaces (V-st, shell), counts printed inconsistently (some rows have "(6 dc posts, 5 ch-1 sps)" style counts, others only width checks).
+
+Round 1: Make a magic ring. Ch 3 (counts as dc), then work 11 dc into the ring. Pull the ring closed. Sl st to the top of the ch-3. (12 dc)
+
+Round 2: Ch 1, 2 sc in each st around. Sl st to the first sc. (24 sc)
+
+Row 1 (bodice): With RS facing, join yarn in st 11 of the head. Ch 3 (counts as dc), dc in sts 12, 13, 14 and 15. Turn. (5 dc)
+
+Row 2 (fan row): Ch 4 (counts as dc + ch 1), dc in next dc, ch 1, V-st in center dc, ch 1, dc in next dc, ch 1, dc in top of turning ch. Turn. (6 dc posts, 5 ch-1 sps)
+
+Row 3: Ch 5 (counts as dc + ch 2), dc in next dc, [ch 2, dc in next dc] 3 times, ch 2, dc in 3rd ch of turning ch-4. Turn. (6 dc posts, 5 ch-2 sps)
+
+Row 4: Ch 5 (counts as dc + ch 2), dc in next dc, [ch 2, dc in next dc] 3 times, ch 2, dc in 3rd ch of turning ch-5. Turn. (6 dc posts, 5 ch-2 sps)
+
+Row 5: Ch 6 (counts as dc + ch 3), dc in next dc, [ch 3, dc in next dc] 3 times, ch 3, dc in 3rd ch of turning ch-5. Turn. (6 dc posts, 5 ch-3 sps)
+
+Row 6 (hem): Ch 6 (counts as dc + ch 3), dc in next dc, [ch 3, dc in next dc] 3 times, ch 3, dc in 3rd ch of turning ch-6. (6 dc posts, 5 ch-3 sps)
+
+Wing Row 1: With RS facing, join yarn around the end post of Row 1. Ch 3 (counts as dc), then work 4 dc around the same post. Turn. (5 dc)
+
+Wing Row 2: Ch 4 (counts as dc + ch 1), dc in same st to finish the first V-st. Ch 1, [V-st in next dc, ch 1] 3 times, V-st in top of turning ch. Turn. (5 V-sts = 10 dc, 9 ch-1 sps)
+
+Wing Row 3 (heart edge): Ch 1, sc in the ch-1 sp of the first V-st, shell in the next V-st sp, sc in the center V-st sp, shell in the next V-st sp, sc in the last V-st sp (the ch-1 sp of the turning ch). Skip all the ch-1 sps between V-sts. (17 sts: 3 sc + 14 dc)

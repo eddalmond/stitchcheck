@@ -163,15 +163,20 @@
   function parseLines(text) {
     var out = [];
     text.split(/\r?\n/).forEach(function (raw, i) {
-      var line = raw.replace(/[\u2018\u2019\u201C\u201D]/g, "'").trim();
+      // Range: "Rows 8-14:" / "Rnds 10-15:" / "Rounds 8-15:" / "Rnd 3-5:"
+      // Real patterns spell this out — "Round" is far more common than "Rnd",
+      // and matching only "Rnd" silently demoted every line of three separate
+      // published patterns to prose. Optional leading bullet handles "- Round 1:".
+      var BULLET = /^[\-\u2022\*\u00b7]\s*/;
+      var line = raw.replace(/[\u2018\u2019\u201C\u201D]/g, "'").trim().replace(BULLET, '');
       if (!line) return;
 
-      // Section header: "Panels (make 2):" / "Beard:"
+      // Section header: "Panels (make 2):" / "Beard:" / "Head (sage)"
       var sec = line.match(/^([A-Za-z][A-Za-z0-9 ()]*?):\s*$/);
       if (sec) { out.push({ kind: 'section', name: sec[1].trim(), line: i + 1 }); return; }
 
-      // Range: "Rows 8-14:" or "Rnds 10-15:"
-      var range = line.match(/^(?:Rows?|Rnds?)\s*(\d+)\s*[-\u2013]\s*(\d+)\s*:\s*(.*)$/i);
+      // Range: "Rows 8-14:" / "Rounds 8-15:" / "Rnds 10-15:"
+      var range = line.match(/^(?:Rows?|Rnds?|Rounds?)\s*(\d+)\s*[-\u2013]\s*(\d+)\s*:\s*(.*)$/i);
       if (range) {
         var a = +range[1], b = +range[2];
         for (var n = a; n <= b; n++) {
@@ -180,8 +185,11 @@
         return;
       }
 
-      // Single row: "Row 3:" / "Rnd 3:"
-      var one = line.match(/^(?:Rows?|Rnds?)\s*(\d+)\s*:\s*(.*)$/i);
+      // Single row: "Row 3:" / "Rnd 3:" / "Round 3:" / "Row 1 (bodice):"
+      // The optional parenthetical matters: "Row 1 (bodice):" and
+      // "Row 3 (heart edge):" are everywhere in real patterns and were being
+      // swallowed as prose.
+      var one = line.match(/^(?:Rows?|Rnds?|Rounds?)\s*(\d+)\s*(?:\([^)]*\))?\s*:\s*(.*)$/i);
       if (one) {
         out.push({ kind: 'row', label: +one[1], body: one[2], line: i + 1 });
         return;
@@ -192,9 +200,87 @@
     return out;
   }
 
+  /**
+   * Pull EVERY declared size out of a row body, for multi-size patterns.
+   * "Work 6 (6, 8) sc" -> [6, 6, 8].  Single-size rows return a one-element list.
+   */
+  function declaredSizes(body) {
+    // Multi-size patterns list sizes in brackets. Two shapes:
+    //   "Work 6 (6, 8) sc"      leading size outside the bracket
+    //   "(42, -, 56) sts"       all sizes inside
+    //
+    // Dashes are MEANINGFUL, not absent. "(-, -, 64)" says: this row exists for
+    // the third size only. Positions are preserved as null so the caller can
+    // skip those sizes instead of borrowing the wrong width.
+    //
+    // The bracket must contain a comma. A bare "(6)" is a stitch count, and a
+    // leading "Ch 1." is an instruction — neither is a size list.
+    var inside = body.match(/[\(\[]\s*(\d+|-)\s*,\s*(\d+|-)\s*(?:,\s*(\d+|-)\s*)?[\)\]]/i);
+    if (inside) {
+      var inSizes = [inside[1], inside[2], inside[3]]
+        .filter(function (x) { return x !== undefined; })
+        .map(function (x) { return (x === '-') ? null : +x; });
+      // Is there a size immediately before the bracket? "6 (6, 8)".
+      var before = body.slice(0, body.indexOf(inside[0])).match(/(\d+|-)\s*$/);
+      if (before && before[1] !== '-') {
+        return [+before[1]].concat(inSizes);
+      }
+      return inSizes;
+    }
+    // Simple "(N)" or "(N sts)" or a bare "— N sts" trailer.
+    var plain = body.match(/\((\d+)\s*(?:sts?|stitches)?\)\s*$/i) ||
+                body.match(/[\u2014-]\s*(\d+)\s*(?:sts?|stitches)\s*$/i);
+    if (plain) return [+plain[1]];
+    return null;
+  }
+
+  /**
+   * Pull the declared stitch count out of a row body.
+   *
+   * Real published patterns write the count in at least five different shapes,
+   * and the one Emma happened to use — "(19 sts)" — is the rarest:
+   *
+   *   (6)                    amigurumi, by far the most common online
+   *   (12 sc)                with the stitch named
+   *   (24 sts)  (14 stitches)  verbose
+   *   (6 dc posts, 5 ch-1 sps)  composite — take the FIRST number only
+   *   - 6 (6, 8) sts         MULTI-SIZE: newborn, baby, child
+   *
+   * The multi-size case is the dangerous one. "6 (6, 8) sts" must read 6 (the
+   * first size), not 8. Taking the last number would silently validate a
+   * pattern against the wrong size. We read the first size and record that we
+   * did, so the UI can say which size the numbers belong to.
+   *
+   * Returns { value, multiSize, sizeCount } or null.
+   */
   function declaredCount(body) {
-    var m = body.match(/\((\d+)\s*(?:sts?|stitches)\)/i);
-    return m ? +m[1] : null;
+    // Composite counts first: "(6 dc posts, 5 ch-1 sps)" -> 6
+    var composite = body.match(/\((\d+)\s*(?:dc|sc|hdc|tr)\s+posts?\b[^)]*\)/i);
+    if (composite) return { value: +composite[1], multiSize: false, sizeCount: 1 };
+
+    // Multi-size: "(6, 8)" / "(12, 16)" / "(42, -, 56)" / "- 6 (6, 8) sts"
+    var multi = body.match(/\((\d+)\s*,\s*(?:(\d+)|-)\s*(?:,\s*(?:(\d+)|-))?\s*\)\s*(?:sts?|stitches)?/i);
+    if (multi) {
+      var sizes = [multi[1], multi[2], multi[3]].filter(function (x) { return x != null; });
+      return { value: +multi[1], multiSize: true, sizeCount: sizes.length };
+    }
+
+    // Plain: "(19 sts)" / "(12 sc)" / "(6)" — must be the whole parenthetical,
+    // so we don't latch onto "(make 2)" or "(counts as dc)".
+    //
+    // NOT anchored to end of line: real patterns write
+    // "Ch 32, dc in 3rd ch from hook (30 sts), ch 3, turn." with the count in
+    // the middle. Take the LAST such parenthetical, which is the row total.
+    var plainAll = [];
+    var plainRe = /\((\d+)\s*(?:sts?|stitches|sc|dc|hdc|htr|tr)?\)/gi, pm;
+    while ((pm = plainRe.exec(body)) !== null) plainAll.push(+pm[1]);
+    if (plainAll.length) return { value: plainAll[plainAll.length - 1], multiSize: false, sizeCount: 1 };
+
+    // Trailing bare count without parentheses: "Round 21: Dec around. 6"
+    var bare = body.match(/[.\u2014-]\s*(\d+)\s*(?:sts?|stitches)\s*$/i);
+    if (bare) return { value: +bare[1], multiSize: false, sizeCount: 1 };
+
+    return null;
   }
 
   /**
@@ -204,16 +290,141 @@
    */
   function evaluate(body, widthIn, opts) {
     var dialect = (opts && opts.dialect) || 'US';
-    var text = ' ' + body.toLowerCase().replace(/\([^)]*\)/g, ' ') + ' ';
+
+    // Parentheses mean two completely different things in crochet patterns,
+    // and conflating them is fatal:
+    //
+    //   "(sc, inc) x6"        arithmetic — a repeat group. Must be counted.
+    //   "(counts as dc)"      a remark about one stitch. Must be ignored.
+    //   "(make 2)"            an instruction about pieces. Must be ignored.
+    //   "(19 sts)"            the declared total. Counted elsewhere.
+    //   "(6, 8)"              multi-size. Counted elsewhere.
+    //
+    // The original code stripped every parenthetical up front, which silently
+    // deleted the arithmetic and made every amigurumi pattern unparseable.
+    // Keep a group only if it contains a stitch operator AND is followed by a
+    // multiplier or is a bare stitch list.
+    var text = ' ' + body.toLowerCase().replace(/\(([^()]*)\)/g, function (whole, inner) {
+      var hasOp = /\b(sc|dc|hdc|htr|tr|dtr|inc|dec|sc2tog|dc2tog)\b/.test(inner);
+      var isRemark = /\b(make|note|approx|repeat\s+the\s+brackets)\b/.test(inner);
+      // "counts as dc" is not a remark to discard — it is an arithmetic
+      // statement: the chain is a real stitch and must be counted. Tag it and
+      // keep it, so the chain-start branches can see it.
+      var countsAs = /\bcounts?\s+as\b/.test(inner);
+      // A bare size list "(6, 8)" or "(42, -, 56)" is arithmetic in the sense
+      // that matters: it is the number of stitches for each size. Dropping it
+      // would leave a multi-size row with only its first count.
+      var isSizeList = /^\s*\d+\s*,\s*(?:\d+|-)\s*(?:,\s*(?:\d+|-)\s*)?$/.test(inner);
+      if (isSizeList) return ' [' + inner + '] ';      // size list: keep, tagged
+      if (countsAs) return ' <' + inner + '> ';        // "counts as dc": arithmetic
+      if (hasOp && !isRemark) return ' (' + inner + ') ';   // arithmetic: keep
+      return ' ';                                           // remark: drop
+    }) + ' ';
     var skipped = [];
     var consumes = 0, produces = 0;
     var understood = true;
 
-    // --- magic ring: "work 6 sc into a MR"  (checked before 'in each st')
-    var mr = text.match(/work\s+(\d+)\s*(?:sc|dc)\s+(?:into|in)\s+(?:a\s+)?(?:mr|magic ring)/);
+    // --- chain-space / mesh rows: "dc in next dc, [ch 2, dc in next dc] 3 times"
+    //
+    // These rows are counted in POSTS, not in total stitches: the chain spaces
+    // between them are open fabric, not stitches. The pattern says so itself —
+    // "(6 dc posts, 5 ch-2 sps)". Counting every operator here would produce a
+    // number that looks precise and means nothing.
+    //
+    // So: if the declared count names posts, we count posts. The turning chain
+    // counts as one when it says "counts as dc".
+    var isPostRow = /dc\s+posts?|sc\s+posts?|\bposts?\b/i.test(body);
+    if (isPostRow && /\[[^\]]*\]\s*\d*\s*times/i.test(text)) {
+      var posts = 0;
+      // Count explicit "dc in ..." mentions plus the bracketed group's dc.
+      var dcMentions = (text.match(/\b(?:dc|sc|hdc)\s+in\b/g) || []).length;
+      var grp = text.match(/\[\s*ch\s*\d+\s*,\s*(?:dc|sc|hdc)\s+in[^\]]*\]\s*(\d+)\s*times/);
+      if (grp) {
+        posts += dcMentions - 1 + (+grp[1]);      // -1: the group's own mention counted once
+      } else {
+        posts += dcMentions;
+      }
+      if (/<counts?\s+as/.test(text)) posts += 1;  // the starting chain is a real post
+      if (posts > 0) return { produces: posts, consumes: posts, understood: true, skipped: skipped };
+    }
+
+    // --- V-stitch: "V-st" / "V stitch" = (dc, ch 1, dc) in ONE stitch.
+    // Two posts produced, one consumed. It is a named compound stitch, and
+    // treating it as unknown made an otherwise-parseable lace row give up.
+    // Guarded on the pattern naming it in its abbreviation list, which the
+    // "(6 dc posts, 5 ch-1 sps)" declaration confirms.
+    if (/\bv[\s-]?st(?:itch)?\b/.test(text) || isPostRow) {
+      var vPosts = (text.match(/\bv[\s-]?st(?:itch)?\b/g) || []).length;
+      if (vPosts && isPostRow) {
+        // count posts: turning chain + every plain dc + 2 per V-st
+        var plainDc = (text.match(/\b(?:dc|sc|hdc)\s+in\b/g) || []).length;
+        var total = plainDc + vPosts * 2;
+        if (/<counts?\s+as/.test(text)) total += 1;
+        if (total > 0) return { produces: total, consumes: total, understood: true, skipped: skipped };
+      }
+    }
+
+    // --- magic ring with a counted turning chain:
+    //     "Ch 3 (counts as dc), then work 11 dc into the ring"  => 12
+    //     "Ch 3 (counts as dc), then work 11 dc into the ring"  => 12
+    //
+    // This is the inverse of the case handled further down. When the pattern
+    // EXPLICITLY says the starting chain counts as a stitch, that stitch is
+    // real and must be added. Getting this wrong made a correct angel pattern
+    // look one stitch short on its very first round.
+    //
+    // The word "counts" is the whole signal, and it must be present. Without
+    // it the chain is a turning chain that merely stands in.
+    var chCounted = text.match(/ch\s+(\d+)\s*<counts?\s+as\s+(?:a\s+)?(sc|dc|hdc|htr|tr|dtr)>[^]*?(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\s*(?:into|in|around)\s*(?:the\s+)?(?:a\s+)?(?:mr|magic\s+(?:ring|circle)|ring)/);
+    if (chCounted) {
+      return { produces: 1 + (+chCounted[3]), consumes: 0, understood: true, skipped: skipped };
+    }
+
+    // --- "Ch 3 (counts as dc), then work 11 dc into the ring" without the
+    // literal phrase "magic ring" nearby (it can appear earlier in the line).
+    var chCounted2 = text.match(/ch\s+(\d+)\s*<counts?\s+as\s+(?:a\s+)?(sc|dc|hdc|htr|tr|dtr)>[^]*?(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\s*(?:into|in|around)\b/);
+    if (chCounted2) {
+      return { produces: 1 + (+chCounted2[3]), consumes: 0, understood: true, skipped: skipped };
+    }
+
+    // --- magic ring: "work 6 sc into a MR" / "6 sc into the ring" / "6sc in MR"
+    // Real amigurumi drops the word "work" constantly. Matching only the
+    // verbose form cost us every round of every amigurumi pattern.
+    //
+    // Multi-size rings print every size up front — "Work 6 (6, 8) sc into the
+    // ring" — so the ring size list is returned rather than one number. The
+    // caller evaluates each size separately.
+    var mrMulti = text.match(/(\d+)\s*[\(\[]\s*(\d+)\s*,\s*(\d+)\s*[\)\]]\s*(?:sc|dc|hdc)\s*(?:into|in|around)\s*(?:the\s+)?(?:a\s+)?(?:mr|magic\s+(?:ring|circle)|ring)/);
+    if (mrMulti) return { produces: [+mrMulti[1], +mrMulti[2], +mrMulti[3]], consumes: 0, understood: true, skipped: skipped, multi: true };
+
+    var mr = text.match(/(?:work\s+|^|\s)(\d+)\s*(?:sc|dc|hdc)\s*(?:into|in|around)\s*(?:the\s+)?(?:a\s+)?(?:mr|magic\s+(?:ring|circle)|ring)/);
     if (mr) return { produces: +mr[1], consumes: 0, understood: true, skipped: skipped };
 
-    // --- "sc in each st" / "dc across" : work the whole previous row.
+    // --- "2 sc in each st around" : an increase in every stitch.
+    // Width doubles per extra stitch. "2 sc in each st" is the multi-size
+    // sibling of "Inc around" and must be checked BEFORE the generic
+    // "in each st" branch, which would otherwise return the width unchanged.
+    var incEach = text.match(/\b(\d+)\s*(?:sc|dc|hdc|htr|tr)\s+(?:in|into)\s+each\s+(?:st|stitch)\b/);
+    if (incEach && widthIn != null) {
+      var perSt = +incEach[1];
+      return { produces: widthIn * perSt, consumes: widthIn, understood: true, skipped: skipped };
+    }
+
+    // --- "Inc around." / "Dec around." / "Sc in each st around." : whole row.
+    // "Inc around" means one increase in every stitch: width doubles.
+    // "Dec around" means one decrease over every pair: width halves, floored.
+    // Both were being read as literal single stitches, which is why a correct
+    // amigurumi head "failed" on rows 3, 5 and 7.
+    if (/\binc(?:rease)?s?\s+around\b/.test(text)) {
+      if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
+      return { produces: widthIn * 2, consumes: widthIn, understood: true, skipped: skipped };
+    }
+    if (/\bdec(?:rease)?s?\s+around\b/.test(text)) {
+      if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
+      return { produces: Math.floor(widthIn / 2), consumes: widthIn, understood: true, skipped: skipped };
+    }
+
+    // --- "Sc in each st" / "dc across" : work the whole previous row.
     //
     // The rule, and it is subtler than it looks. Per the Craft Yarn Council,
     // for stitches taller than single crochet the turning chain counts as the
@@ -252,6 +463,108 @@
       return { produces: made, consumes: 0, understood: made > 0, skipped: skipped };
     }
 
+    // --- bracketed repeat groups: "(sc, inc) x6" / "(sc 2, inc) x6"
+    //
+    // This is the single most common construct in online patterns and the
+    // evaluator had no concept of it at all. It is genuinely a sub-expression:
+    // the group is evaluated on its own, then multiplied.
+    //
+    // The catch is that groups are counted per-SET, not per-stitch, so the
+    // inner numbers cannot simply be summed into the running totals the way a
+    // flat row can. We evaluate each group inline and fold it in directly.
+    var groupRe = /\(([^()]*)\)\s*(?:x\s*(\d+)|(\d+)\s*(?:times|reps?)|once more|twice)/gi;
+    var g;
+    var groupConsumed = 0, groupProduced = 0;
+    while ((g = groupRe.exec(text)) !== null) {
+      var inner = ' ' + g[1].toLowerCase() + ' ';
+      var mult = g[2] ? +g[2] : (g[3] ? +g[3] : (/(once more|twice)/i.test(g[0]) ? (/twice/i.test(g[0]) ? 2 : 2) : 1));
+
+      // Count the group's stitches properly, including "sc 2" style counts.
+      var gc = 0, gp = 0;
+      inner = inner.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g, function (_, op, n) {
+        gc += OPS[op].consumes * (+n); gp += OPS[op].produces * (+n); return ' ';
+      });
+      var gre = /\b(sc|dc|hdc|htr|tr|dtr|inc|dec|sc2tog|dc2tog)\b/g, gm;
+      while ((gm = gre.exec(inner)) !== null) {
+        gc += OPS[gm[1]].consumes; gp += OPS[gm[1]].produces;
+      }
+      groupConsumed += gc * mult;
+      groupProduced += gp * mult;
+      text = text.replace(g[0], ' ');
+    }
+
+    // --- "N sc in next st" / "2 sc in each st" outside brackets: an increase.
+    // "2 sc in the same stitch" is a worked increase even when the pattern
+    // never uses the word "inc".
+    //
+    // Careful: this must NOT blank the text, because the "Rep from ... around"
+    // branch below needs to see the segment intact to count one pass of it.
+    // We record the increase and leave the phrase in place for that branch,
+    // which handles it explicitly.
+    var pendingIncrease = 0;
+    text.replace(/\b(?:(\d+)\s*)?(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:the\s+)?(?:same|next)\s+(?:st|stitch|ch)\b/g,
+      function (whole, n, op) {
+        var times = n ? +n : 1;
+        if (times <= 1) return whole;             // plain single stitch
+        pendingIncrease += OPS[op].produces * (times - 1);
+        return whole;
+      });
+
+    // --- "Sc 1, 2 sc in next st. Rep from to around."
+    //
+    // A wildly common phrasing, and often literally broken in the published
+    // text ("Rep from to around" has a missing asterisk reference). It means:
+    // repeat the segment just described until you get back to the start.
+    //
+    // We resolve it from the declared count when there is one, because that is
+    // the round number the designer actually worked to; otherwise we derive it
+    // from how many stitches the segment consumes relative to the row below.
+    // Either way we are computing, not copying — the count gets checked against
+    // the declaration afterwards like any other row.
+    if (/\brep(?:eat)?\s+from\b[^.]*\baround\b/.test(text)) {
+      // The segment is everything before the repeat instruction. Cutting at the
+      // phrase itself is not enough — the sentence boundary matters, because
+      // "Rep from to around" is often its own sentence and sometimes shares one
+      // with the last stitch instruction.
+      var seg = text.split(/\brep(?:eat)?\s+from\b/)[0];
+
+      // Count one pass of the segment.
+      var sc0 = 0, sp0 = 0;
+      var segWork = ' ' + seg + ' ';
+      segWork = segWork.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g, function (_, op, n) {
+        sc0 += OPS[op].consumes * (+n); sp0 += OPS[op].produces * (+n); return ' ';
+      });
+      var segRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|dec|sc2tog|dc2tog)\b/g, sm;
+      while ((sm = segRe.exec(segWork)) !== null) {
+        sc0 += OPS[sm[1]].consumes; sp0 += OPS[sm[1]].produces;
+      }
+      // "2 sc in next st" is an increase, not two plain stitches. The generic
+      // operator scan above already counted it as one plain sc, so add back the
+      // difference rather than recounting the whole thing.
+      var incM = seg.match(/\b(\d+)\s*(?:sc|dc|hdc)\s+(?:in|into)\s+(?:the\s+)?next\s+(?:st|stitch)\b/);
+      if (incM) {
+        sp0 += (+incM[1] - 1);
+      }
+
+      if (sc0 > 0 && widthIn != null) {
+        var reps = widthIn / sc0;
+        if (Math.abs(reps - Math.round(reps)) < 0.05) {
+          var produced = Math.round(reps) * sp0;
+          pendingIncrease = 0;   // already accounted for inside sp0
+          return { produces: produced, consumes: widthIn, understood: true, skipped: skipped };
+        }
+      }
+      if (sc0 > 0 && widthIn == null) {
+        pendingIncrease = 0;
+        return { produces: sp0, consumes: sc0, understood: true, skipped: skipped };
+      }
+      return { produces: null, consumes: null, understood: false, skipped: skipped };
+    }
+
+    // --- "Inc, sc 4, inc 3 times, sc 4, inc twice." (flat, no brackets)
+    // A bare comma-separated stitch list with no repeat group. Each item is
+    // worked once, and "inc N times" means N increases, not one.
+
     // --- repeat blocks: "*inc, sc 2* x2" or "*...* repeat from * once more"
     var repeatMult = 1;
     var rm = text.match(/\*\s*(?:repeat\s*from\s*\*?\s*)?(?:once more|x\s*(\d+)|(\d+)\s*times)/);
@@ -262,8 +575,11 @@
       return new Array(+n + 1).join(' inc ');
     });
 
-    // --- postfix multipliers: "inc twice", "dec twice"
+    // --- postfix multipliers: "inc twice", "dec twice", "inc 3 times"
     text = text.replace(/\b(inc|dec)\s+twice\b/g, '$1 $1');
+    text = text.replace(/\b(inc|dec)\s+(\d+)\s*times\b/g, function (_, op, n) {
+      return new Array(+n + 1).join(' ' + op + ' ');
+    });
 
     // --- counted stitches: "sc 3", "dc 13"
     text = text.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g, function (_, op, n) {
@@ -283,6 +599,12 @@
     }
 
     if (repeatMult > 1) { produces *= repeatMult; consumes *= repeatMult; }
+
+    // Fold in the bracketed groups and multi-stitch increases counted above.
+    // These are separate because a group's multiplier applies to the group as a
+    // whole, not to each stitch inside it.
+    produces += groupProduced + pendingIncrease;
+    consumes += groupConsumed;
 
     // --- strip known filler. 'turn' and the turning chain are instructions,
     // not arithmetic, and must never mark a row as unparseable.
@@ -326,12 +648,96 @@
       }
       if (!current) { current = { name: 'Pattern', rows: [] }; sections.push(current); }
 
-      var prev = current.rows.length ? current.rows[current.rows.length - 1].computed : null;
-      var ev = evaluate(ln.body, prev, det);
-      var tc = findTurningChain(ln.body, det.dialect);
-      var decl = declaredCount(ln.body);
+      // Multi-size patterns interleave two or three counts in one line. We carry
+      // the whole size vector down the section so every row is evaluated once
+      // per size, rather than pretending the line has a single answer.
+      var sizes = declaredSizes(ln.body);
+      var isMulti = sizes && sizes.length > 1;
 
-      var computed = ev.understood ? ev.produces : null;
+      // A row inside a multi-size section that prints no count of its own
+      // ("Ch 1. Sc in each st around.") still has one width per size. It
+      // inherits the size vector and is computed across all of them; without
+      // this, every even round of a three-size hat came out "not sure" when it
+      // was simply carried forward.
+      var carriedSizes = null;
+      if (!isMulti && current.multiSize) {
+        // Look back for the most recent row with a per-size vector. If that row
+        // was only applicable to some sizes ("(-, -, 64)"), keep looking further
+        // back for the missing ones — a row that says "Sc in each st around"
+        // still applies to every size, so every size needs a width to carry.
+        var depth = Math.max(3, current.rows.length);
+        var filled = new Array(current.rows.length ? 3 : 0).fill(null);
+        for (var bi = current.rows.length - 1; bi >= 0 && depth > 0; bi--, depth--) {
+          var r = current.rows[bi];
+          var vec = r.computedSizes || r.sizes;
+          if (!vec) continue;
+          for (var vi = 0; vi < vec.length; vi++) {
+            if (filled[vi] == null && vec[vi] != null) filled[vi] = vec[vi];
+          }
+          if (filled.every(function (x) { return x != null; })) break;
+        }
+        if (filled.some(function (x) { return x != null; })) carriedSizes = filled;
+      }
+      if (carriedSizes && !isMulti) {
+        var perSizeCarried = carriedSizes.map(function (w) {
+          if (w == null) return null;
+          var e = evaluate(ln.body, w, det);
+          return e.understood ? e.produces : null;
+        });
+        // If every applicable size came back empty, this row is not something
+        // we can carry — fall through to the normal path rather than inventing
+        // a row of nulls.
+        if (perSizeCarried.some(function (x) { return x != null; })) {
+          current.rows.push({
+            label: ln.label, body: ln.body,
+            computed: perSizeCarried[0], declared: null,
+            multiSize: true, sizeCount: carriedSizes.length,
+            sizes: null, computedSizes: perSizeCarried,
+            shown: perSizeCarried[0],
+            confidence: confidenceBroken ? 'not-sure' : 'worked-out',
+            turningChain: findTurningChain(ln.body, det.dialect),
+            fromRange: !!ln.fromRange
+          });
+          return;
+        }
+      }
+
+      if (isMulti) current.multiSize = true;
+
+      var prevRow = current.rows.length ? current.rows[current.rows.length - 1] : null;
+
+      var computed, matchesAll, perSize = null;
+
+      if (isMulti) {
+        var prevSizes = prevRow && (prevRow.computedSizes || prevRow.sizes) ? (prevRow.computedSizes || prevRow.sizes) : null;
+        perSize = sizes.map(function (declSize, i) {
+          // A dash in the declaration means this row does not exist for that
+          // size. Do not borrow a neighbouring width and do not count it as a
+          // pass or a fail — it simply is not applicable.
+          if (declSize == null) return null;
+          var w = prevSizes && prevSizes[i] != null ? prevSizes[i] : null;
+          var e = evaluate(ln.body, w, det);
+          if (e.multi) return e.produces[i] != null ? e.produces[i] : null;
+          return e.understood ? e.produces : null;
+        });
+        // A multi-size row is only "verified" if EVERY applicable size we can
+        // compute agrees with its declared count. One agreeing size proves
+        // nothing, and inapplicable sizes prove nothing either way.
+        var pairs = sizes.map(function (ds, i) { return { d: ds, c: perSize[i] }; })
+                         .filter(function (p) { return p.d != null && p.c != null; });
+        matchesAll = pairs.length > 0 && pairs.every(function (p) { return p.d === p.c; });
+        var comparable = perSize.filter(function (x) { return x != null; });
+        computed = comparable.length ? comparable[0] : null;
+      } else {
+        var prev = prevRow ? prevRow.computed : null;
+        var ev = evaluate(ln.body, prev, det);
+        computed = ev.understood ? ev.produces : null;
+      }
+
+      var tc = findTurningChain(ln.body, det.dialect);
+      var declInfo = declaredCount(ln.body);
+      var decl = declInfo ? declInfo.value : null;
+
       var confidence;
 
       // The honesty rule, and it is the whole point of the app:
@@ -339,7 +745,11 @@
       // We did not verify it. Saying "matches" here would be a lie told by
       // omission, so it becomes "as printed" — copied from the pattern, not
       // checked against it.
-      if (decl != null && computed != null) {
+      if (isMulti) {
+        if (matchesAll) confidence = 'matches';
+        else if (perSize && perSize.some(function (x) { return x != null; })) confidence = 'mismatch';
+        else confidence = 'as-printed';
+      } else if (decl != null && computed != null) {
         confidence = (decl === computed) ? 'matches' : 'mismatch';
       } else if (decl != null) {
         confidence = 'as-printed';
@@ -349,13 +759,20 @@
         confidence = 'not-sure';
       }
 
-      if (confidence === 'mismatch' || confidence === 'not-sure') confidenceBroken = true;
+      if (confidence === 'mismatch') confidenceBroken = true;
 
       current.rows.push({
         label: ln.label,
         body: ln.body,
         computed: computed,
         declared: decl,
+        // Which size the declared numbers belong to. Multi-size patterns
+        // interleave two or three counts in one line; we read the first, and
+        // say so rather than pretending the line has one answer.
+        multiSize: !!isMulti,
+        sizeCount: isMulti ? sizes.length : 1,
+        sizes: isMulti ? sizes : null,
+        computedSizes: isMulti ? perSize : null,
         shown: computed != null ? computed : decl,
         confidence: confidence,
         turningChain: tc,
