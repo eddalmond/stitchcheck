@@ -61,6 +61,19 @@ A shape she recognises. This is not decoration — it does three jobs the valida
 
 **Provisional: Hybrid, built grid-first.** Ship the grid, add symbols on top. But this is Emma's call — if what she wants is the chart look, grid-only is wasted work. **Ask her with a sketch of each.**
 
+**Tested — see `spikes/005-render/`.** A per-row silhouette reads as a bar chart, not as crochet ("a stack of planks"). Adding one cell per stitch fixes it: same data, same geometry, reads as fabric, and becomes countable. **Grid cells are the minimum viable render; a plain silhouette is not good enough.**
+
+### The 3D question, settled
+
+The piece may be flat (panels) or round (beard). The pattern text **does not reliably distinguish them** — `Row` vs `Rnd` is used inconsistently, and both pieces have identical data shape ("a row of N stitches"). Therefore:
+
+- **Never draw volume.** No ellipses, no shading, no perspective. Implied 3D is right for the beard and a confident lie for the panel, and we cannot tell which we have.
+- **Draw flat, always**, and caption round pieces: *"shown flat — this one's worked in the round"*.
+- Use `Rnd` + magic ring as a **hint**, flagged as a guess.
+- Confidence still shows as a **jagged edge**, never as shading.
+
+This is the honest ceiling from pattern text alone. Anything more asserts information we don't have.
+
 ---
 
 ## The trust problem (load-bearing)
@@ -315,21 +328,22 @@ type PatternReport = {
 **T29** `CR008` drift, `CR009` trajectory (generous thresholds).
 
 ### Phase 5 — Visualiser
-**T30** AST → stitch grid (width per row, alignment).
-**T31** Grid renderer, SVG.
+**T30** AST → stitch grid (width per row, alignment). **One cell per stitch** — a per-row bar is not sufficient.
+**T31** Grid renderer, SVG. **Validate geometry arithmetically** (`max(x+width) ≤ viewBox width`); clipped SVGs look correct to eyes and vision models.
 **T32** Confidence → solid vs **jagged** edge.
 **T33** Stitch symbols on top of grid (hybrid mode).
-**T34** Fabric texture / craft-paper palette.
-**T35** **Phone-width legibility pass.** May force zoom/pan or symbol-only.
+**T34** Fabric texture / craft-paper palette. **No shading, no volume, no perspective** — see "The 3D question".
+**T35** "Shown flat — worked in the round" caption for `Rnd` sections.
+**T36** **Phone-width legibility pass.** May force zoom/pan or symbol-only.
 
 ### Phase 6 — Mobile web app
-**T36** Single-column layout, paste box auto-focused, 16px+.
-**T37** Counts table, sticky labels, tap targets, trust markers.
-**T38** Render tab with zoom.
-**T39** Dialect banner: states the read, one-tap flip, sticky override.
-**T40** Live re-verify, debounced.
-**T41** Tap diagnostic → highlight source line.
-**T42** PWA shell.
+**T37** Single-column layout, paste box auto-focused, 16px+.
+**T38** Counts table, sticky labels, tap targets, trust markers.
+**T39** Render tab with zoom.
+**T40** Dialect banner: states the read, one-tap flip, sticky override.
+**T41** Live re-verify, debounced.
+**T42** Tap diagnostic → highlight source line.
+**T43** PWA shell.
 
 ---
 
