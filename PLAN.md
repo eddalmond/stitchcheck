@@ -81,24 +81,65 @@ Every reported count carries a marker:
 
 ---
 
-## Dialect: dual, with a switch
+## Dialect: detect, show, and let her override
 
 The sample is US. Emma says UK. Both must work.
 
 ```
-US: sc  dc  hdc  tr   sl st  inc  dec
-UK: dc  tr  htr  dtr  ss     inc  dec
+US: sc  dc   hdc  tr   sl st  inc  dec
+UK: dc  tr   htr  dtr  ss     inc  dec
 ```
 
-US `sc` == UK `dc` == 1 consume / 1 produce. **The arithmetic is identical; only the name and height description differ.**
+### The key insight: a wrong guess never breaks the counts
 
-- **Dialect detection** from vocabulary fingerprint (`sc`+`hdc` → US; `dc`+`htr` → UK).
-- **Explicit toggle** always available, defaulting to detection.
-- **Mixed or ambiguous** → pick by majority, banner states the assumption, one tap to flip.
-- `CR003` becomes "this looks US, want me to switch?" not "unknown abbreviation".
-- **Height matters for the render only** (symbol height / row spacing), not for counting.
+US `sc` == UK `dc` == 1 consume / 1 produce. **The arithmetic is identical; only the name and the rendered height differ.** A misdetection mislabels the picture. It does not produce wrong numbers. This is why detection is safe to ship.
 
-UK stitch heights I had wrong in v5: `tr` is 3, not 2. Fixed below.
+### Detection: unambiguous-token scoring
+
+Vocabularies barely overlap, so most cases are decided outright:
+
+| Signal | Reads as | Why |
+|---|---|---|
+| `sc` present | **US** | not a UK term |
+| `hdc` present | **US** | not a UK term |
+| `sl st` present | **US** | UK writes `ss` |
+| `htr`, `dtr`, or `ss` present | **UK** | not US terms |
+| `sc`/`hdc` **and** `htr`/`ss` both present | **mixed** → banner, pick majority, flag it |
+
+**Count occurrences, not just presence** — a pattern with twelve `sc` and one stray `tr` is US.
+
+**Proven, not assumed:** `spikes/004-dialect/` scores five cases correctly, including
+refusing to guess on the UK transposition of Emma's own pattern. Read `FINDINGS.md`
+before implementing — it contains a parser bug that matters.
+
+**Token substitution must happen on word boundaries, never on space-padded strings.**
+`" sc "` misses `Sc,` at the start of a segment, and patterns do this constantly.
+The first transposition attempt silently scored a UK pattern as US because of it.
+
+### The `dc` trap (the real case, not an edge)
+
+`dc` and `tr` are **shared spellings with different meanings**: US `dc` is the same stitch as UK `tr`. A pattern using only `dc`/`tr`/`inc`/`dec` is **genuinely undecidable from vocabulary alone**.
+
+That is not rare — it's probably the most common pattern shape after `sc`-heavy ami.
+
+So for `dc`-only patterns:
+
+> **"Could be either. The counts are the same; the picture differs."** + two live toggles.
+
+Say that plainly. Don't guess and don't pretend certainty we don't have.
+
+### Both mechanisms, in this order
+
+1. **Auto-detect on paste.** Runs immediately, no prompt.
+2. **Banner states the read**, not hidden in settings — `Reading as US — found sc, hdc` / `Reading as UK — found htr`.
+3. **One-tap flip**, re-verifies and re-renders instantly. Counts barely move; the picture changes.
+4. **Manual override is sticky.** Once she flips, detection stops touching that paste. Silent re-detection on the next keystroke is the thing that makes auto-detect maddening.
+5. **Ambiguous** → no default chosen quietly. Both toggles, one line of explanation.
+6. **`dialectBasis` recorded** on the report: `detected` | `user` | `ambiguous`. The UI and the golden tests both need to know which.
+
+`CR003` therefore stops meaning "unknown abbreviation" and becomes **"this looks like the other dialect — switch?"** — an offer, never a rejection.
+
+Height affects the **render only** (symbol height, row spacing). It never affects a count.
 
 ---
 
@@ -210,7 +251,8 @@ type RowReport = {
 
 type PatternReport = {
   dialect: Dialect;
-  dialectBasis: 'detected' | 'user' | 'assumed-majority';
+  dialectBasis: 'detected' | 'user' | 'ambiguous';
+  dialectEvidence: { us: string[]; uk: string[] };  // tokens that drove the call
   mode: 'anchored' | 'unanchored' | 'mixed';
   rows: RowReport[];
   diagnostics: Diagnostic[];
@@ -242,50 +284,52 @@ type PatternReport = {
 ### Phase 2 — Dictionary (dual dialect)
 **T3** `StitchOp` + UK/US tables with paired tokens.
 **T4** `lookup(token, dialect)`, case-insensitive; `dc2tog` is one op.
-**T5** Dialect fingerprint detection + confidence.
-**T6** `CR003` offer-switch, never reject.
+**T5** **Dialect scoring**: count unambiguous tokens (`sc`/`hdc`/`sl st` → US; `htr`/`dtr`/`ss` → UK); majority wins.
+**T6** `ambiguous` verdict when only shared tokens (`dc`, `tr`, `inc`, `dec`, `ch`) appear — no silent default.
+**T7** Sticky user override: once flipped, detection is suppressed for that paste.
+**T8** `CR003` offer-switch, never reject. Unit tests: US pattern, UK pattern, `dc`-only pattern, genuinely mixed pattern.
 
 ### Phase 3 — Parser (sample-driven)
-**T7** Line splitting + label parsing (`Row`, `Rows N-M`, `Rnd`, `Rnds N-M`, bare).
-**T8** Tokenise: commas, whitespace, trailing `(N sts)` / `(N)` / `- N sts`.
-**T9** Count prefixes: `sc 3` vs `3 sc`.
-**T10** **Postfix multipliers**: `twice`, `x N`, `N times`.
-**T11** **Scoped repeat**: `inc in next N sts` → N × inc.
-**T12** Star repeats: `*...* repeat from * once more`, `*...* x N`.
-**T13** Parenthetical groups `(dc, inc) x 6`, `[...]`.
-**T14** **Prose dictionary + graceful skip.** Unknown text never fatal.
-**T15** Declared-count capture, multiple formats, optional.
-**T16** Row range expansion (`Rows 8-14` → 7 rows).
+**T9** Line splitting + label parsing (`Row`, `Rows N-M`, `Rnd`, `Rnds N-M`, bare).
+**T10** Tokenise: commas, whitespace, trailing `(N sts)` / `(N)` / `- N sts`.
+**T11** Count prefixes: `sc 3` vs `3 sc`.
+**T12** **Postfix multipliers**: `twice`, `x N`, `N times`.
+**T13** **Scoped repeat**: `inc in next N sts` → N × inc.
+**T14** Star repeats: `*...* repeat from * once more`, `*...* x N`.
+**T15** Parenthetical groups `(dc, inc) x 6`, `[...]`.
+**T16** **Prose dictionary + graceful skip.** Unknown text never fatal.
+**T17** Declared-count capture, multiple formats, optional.
+**T18** Row range expansion (`Rows 8-14` → 7 rows).
 
 ### Phase 4 — Verifier
-**T17** Fold a flat row → `computedCount`.
-**T18** Initial width: chain-start vs magic ring (0).
-**T19** Thread counts → `RowReport[]`.
-**T20** Mode detection (anchored/unanchored/mixed).
-**T21** **Confidence propagation** + re-anchoring. Test: break row 3 → rows 4+ `uncertain`.
-**T22** `CR006` declared vs computed, both numbers.
-**T23** `ch 1, turn` = 0/0. `ch 3 (counts as first tr)` = produces 1.
-**T24** `CR007` turning chain warning.
-**T25** `skip`, `ss`, `dc2tog` arithmetic.
-**T26** `CR010` unresolvable → `computedCount: null`, `uncertain`.
-**T27** `CR008` drift, `CR009` trajectory (generous thresholds).
+**T19** Fold a flat row → `computedCount`.
+**T20** Initial width: chain-start vs magic ring (0).
+**T21** Thread counts → `RowReport[]`.
+**T22** Mode detection (anchored/unanchored/mixed).
+**T23** **Confidence propagation** + re-anchoring. Test: break row 3 → rows 4+ `uncertain`.
+**T24** `CR006` declared vs computed, both numbers.
+**T25** `ch 1, turn` = 0/0. `ch 3 (counts as first tr)` = produces 1.
+**T26** `CR007` turning chain warning.
+**T27** `skip`, `ss`, `dc2tog` arithmetic.
+**T28** `CR010` unresolvable → `computedCount: null`, `uncertain`.
+**T29** `CR008` drift, `CR009` trajectory (generous thresholds).
 
 ### Phase 5 — Visualiser
-**T28** AST → stitch grid (width per row, alignment).
-**T29** Grid renderer, SVG.
-**T30** Confidence → solid vs **jagged** edge.
-**T31** Stitch symbols on top of grid (hybrid mode).
-**T32** Fabric texture / craft-paper palette.
-**T33** **Phone-width legibility pass.** May force zoom/pan or symbol-only.
+**T30** AST → stitch grid (width per row, alignment).
+**T31** Grid renderer, SVG.
+**T32** Confidence → solid vs **jagged** edge.
+**T33** Stitch symbols on top of grid (hybrid mode).
+**T34** Fabric texture / craft-paper palette.
+**T35** **Phone-width legibility pass.** May force zoom/pan or symbol-only.
 
 ### Phase 6 — Mobile web app
-**T34** Single-column layout, paste box auto-focused, 16px+.
-**T35** Counts table, sticky labels, tap targets, trust markers.
-**T36** Render tab with zoom.
-**T37** Mode + dialect banner, understated, one-tap flip.
-**T38** Live re-verify, debounced.
-**T39** Tap diagnostic → highlight source line.
-**T40** PWA shell.
+**T36** Single-column layout, paste box auto-focused, 16px+.
+**T37** Counts table, sticky labels, tap targets, trust markers.
+**T38** Render tab with zoom.
+**T39** Dialect banner: states the read, one-tap flip, sticky override.
+**T40** Live re-verify, debounced.
+**T41** Tap diagnostic → highlight source line.
+**T42** PWA shell.
 
 ---
 
@@ -316,9 +360,9 @@ type PatternReport = {
 
 ## Open questions (now fewer)
 
-1. **Which render mode does she want** — grid, symbols, or hybrid? Show her a sketch of each.
-2. Where do her patterns come from — mostly US-notation Pinterest, or UK blogs? (Sets the dialect default.)
-3. Does she count as she goes and wants to check, or just wants the numbers supplied?
+1. Where do her patterns come from — mostly US-notation Pinterest, or UK blogs? (Sets the sticky default for `dc`-only patterns.)
+2. Does she count as she goes and wants to check, or just wants the numbers supplied?
+3. Does a `dc`-only pattern ever show up? If yes, she'll meet the ambiguous banner early and it needs to be friendly, not a quiz.
 
 ---
 

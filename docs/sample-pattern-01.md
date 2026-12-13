@@ -136,6 +136,19 @@ Geometry changes to working through two layers. **Un-inferable. `CR010`, `comput
 13. Final declared round 16+ is `unverifiable` / `CR010`.
 14. `overall === 'clean'` — a correct pattern must not be flagged.
 
+## Dialect test cases
+
+The detector needs both directions plus the undecidable case.
+
+| Case | Input | Expected |
+|---|---|---|
+| `sample-pattern-01` | verbatim US | `dialect: 'US'`, basis `detected`, evidence `sc` × heavy |
+| `sample-01-uk` | transposed: `sc`→`dc`, `inc`/`dec` unchanged | `dialect: 'UK'` **only if** an unambiguous UK token is added; as a pure transposition → `ambiguous`. See note. |
+| `sample-01-ambiguous` | `dc`-only pattern, counts intact | `dialect: 'ambiguous'`, basis `ambiguous`, **no default chosen**, counts still computed |
+| `sample-01-mixed` | `sc` and `htr` in the same pattern | basis `detected`, banner flags the conflict |
+
+**Watch this:** the UK transposition of sample 01 is `dc`-heavy with **no `sc`/`hdc`/`ss`** — so it detects as *ambiguous*, not *UK*. That's correct behaviour and a good test of honesty: we genuinely cannot tell that transposition from a US pattern written in `dc`. The test must assert `ambiguous`, not `UK`, or the suite will be asserting something untrue.
+
 ## Derived shapes (for renderer expectations)
 
 | Section | Rows | Width range | Silhouette |
