@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StitchCheck — count your crochet</title>
+<meta name="color-scheme" content="light">
+<meta name="description" content="Paste a crochet pattern and get a stitch count for every row, plus a picture of the shape.">
+<!-- Inline favicon: no 404, no extra request. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%23FCF8F0'/%3E%3Cpath d='M6 20c0-5 3-8 7-8s6 3 6 7' stroke='%2393372A' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M13 12c0-4 2.5-6.5 6-6.5' stroke='%2393372A' stroke-width='2.4' fill='none' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------ tokens */
+:root{
+  /* Paper and ink. Warm, not white — this is read beside yarn, not on a screen. */
+  --paper:      #FCF8F0;
+  --paper-deep: #F6EFE1;
+  --paper-sunk: #EFE6D3;
+  --ink:        #2A241C;
+  --ink-soft:   #6E6354;
+  --ink-faint:  #9A8E7C;
+  --rule:       #E0D5BE;
+  --rule-soft:  #EDE5D4;
+
+  /* One accent: the colour of undyed red yarn. */
+  --yarn:       #93372A;
+  --yarn-deep:  #6E271D;
+  --yarn-wash:  #F7EBE6;
+
+  /* State. Not decorative — these three only ever mean one thing each. */
+  --good:       #3F6B4C;
+  --good-wash:  #E8F0E8;
+  --warn:       #8E6110;
+  --warn-wash:  #F8EEDA;
+
+  --serif: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+  --sans:  "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+
+  --shadow: 0 1px 2px rgba(74,58,35,.05), 0 6px 18px -8px rgba(74,58,35,.16);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  /* a whisper of paper grain, so the render doesn't look pasted onto plastic */
+  background-image:radial-gradient(circle at 20% 10%, rgba(147,55,42,.025), transparent 45%),
+                   radial-gradient(circle at 85% 60%, rgba(110,99,84,.03), transparent 50%);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:30rem;margin:0 auto;padding:0 1.15rem 5rem}
+
+/* ------------------------------------------------------------------ header */
+header{padding:1.9rem 0 .4rem}
+.mark{
+  display:flex;align-items:baseline;gap:.55rem;
+  font-family:var(--serif);font-size:1.9rem;font-weight:700;
+  letter-spacing:-.025em;line-height:1;margin:0;
+}
+/* The stitch-mark — a slip knot, reduced to two curls. Not an emoji. */
+.mark svg{flex:0 0 auto;transform:translateY(2px)}
+h1.tag{
+  font-family:var(--serif);font-weight:400;font-size:1.06rem;
+  color:var(--ink-soft);margin:.55rem 0 0;letter-spacing:-.005em;line-height:1.45;
+}
+
+/* ------------------------------------------------------------------ paste */
+.paste{margin-top:1.7rem}
+.lbl{
+  display:block;font-size:.82rem;font-weight:700;letter-spacing:.055em;
+  text-transform:uppercase;color:var(--ink-faint);margin-bottom:.55rem;
+}
+textarea{
+  display:block;width:100%;min-height:8.5rem;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-size:16.5px;line-height:1.62;
+  padding:.95rem 1.05rem;
+  color:var(--ink);background:#FFFDF8;
+  border:1.5px solid var(--rule);
+  border-radius:var(--r-md);
+  resize:vertical;
+  box-shadow:inset 0 1px 2px rgba(74,58,35,.04);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+textarea::placeholder{color:var(--ink-faint)}
+textarea:focus{
+  outline:none;border-color:var(--yarn);
+  box-shadow:0 0 0 3.5px var(--yarn-wash), inset 0 1px 2px rgba(74,58,35,.04);
+}
+
+/* dialect pill — a supplied-vs-detected distinction, made visible */
+.pill{
+  display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+  margin-top:.85rem;padding:.62rem .8rem;
+  background:var(--paper-deep);border-radius:var(--r-sm);
+  font-size:.87rem;color:var(--ink-soft);
+}
+.pill b{color:var(--ink);font-weight:600}
+.pill .ev{
+  font-family:var(--sans);font-size:.8rem;color:var(--ink-faint);
+}
+.pill button{
+  margin-left:auto;min-height:40px;padding:.35rem .85rem;
+  font-family:var(--sans);font-size:.85rem;font-weight:600;
+  color:var(--yarn);background:transparent;
+  border:1.5px solid rgba(147,55,42,.3);border-radius:7px;
+  cursor:pointer;transition:background .15s ease;
+}
+.pill button:hover{background:var(--yarn-wash)}
+
+/* ------------------------------------------------------------------ button */
+.go{
+  display:flex;align-items:center;justify-content:center;gap:.55rem;
+  width:100%;min-height:60px;margin-top:1.15rem;
+  font-family:var(--sans);font-size:1.1rem;font-weight:700;letter-spacing:-.005em;
+  color:#FFFCF6;background:var(--yarn);
+  border:0;border-radius:var(--r-md);cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,
+             0 2px 4px rgba(110,39,29,.18),
+             0 10px 24px -12px rgba(110,39,29,.55);
+  transition:transform .1s ease, background .15s ease;
+}
+.go:hover{background:var(--yarn-deep)}
+.go:active{transform:translateY(1px)}
+.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ----------------------------------------------------------------- verdict */
+.verdict{
+  margin-top:1.9rem;padding:1.15rem 1.25rem;
+  background:var(--paper-deep);
+  border-radius:var(--r-md);
+  border-left:3px solid var(--good);
+}
+.verdict.bad{border-left-color:var(--warn)}
+.verdict h2{
+  margin:0;font-family:var(--serif);font-size:1.24rem;font-weight:600;
+  letter-spacing:-.012em;line-height:1.3;
+}
+.verdict p{margin:.35rem 0 0;font-size:.94rem;color:var(--ink-soft);line-height:1.5}
+
+/* ------------------------------------------------------------------ figure */
+.fig{margin-top:1.7rem}
+.fig-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  margin-bottom:.7rem;
+}
+.fig-head h3{
+  margin:0;font-family:var(--serif);font-size:1.22rem;font-weight:700;letter-spacing:-.015em;
+}
+.fig-head .meta{
+  font-size:.78rem;color:var(--ink-faint);text-align:right;line-height:1.3;
+  font-variant-numeric:tabular-nums;
+}
+
+.canvas{
+  position:relative;
+  padding:1.2rem .55rem .9rem;
+  background:
+    linear-gradient(var(--paper-sunk), var(--paper-sunk)) padding-box,
+    repeating-linear-gradient(0deg, transparent 0 23px, rgba(160,144,118,.16) 23px 24px);
+  border:1px solid var(--rule);
+  border-radius:var(--r-md);
+  overflow-x:auto;              /* zoom/pan when the chart is wide */
+  overflow-y:hidden;
+  /* NOT justify-content:center. A centred flex item wider than its container
+     overflows equally on BOTH sides, and the left half is unreachable by
+     scrolling - flexbox overflow is not symmetric the way block overflow is.
+     Centring is done with margin:auto on the child instead, which keeps the
+     whole width scrollable. */
+  display:flex;
+  align-items:flex-start;
+  -webkit-overflow-scrolling:touch;
+  box-shadow:var(--shadow);
+}
+/* SVG is sized to its own geometry, so it must never set the width of a
+   flex/grid parent. min-width:0 is the fix; three separate layout bugs came
+   from forgetting it. */
+.canvas svg{
+  display:block;height:auto;
+  min-width:0;
+  flex:0 0 auto;
+  margin:0 auto;
+}
+.zoomhint{
+  display:block;margin:.5rem 0 0;font-size:.78rem;color:var(--ink-faint);
+  text-align:center;
+}
+.cap{
+  margin:.7rem 0 0;font-size:.85rem;color:var(--ink-soft);
+  line-height:1.5;text-align:center;
+}
+.cap .supplied{
+  display:inline-flex;align-items:center;gap:.35rem;
+  color:var(--yarn);font-weight:600;
+  background:var(--yarn-wash);border-radius:6px;padding:.2rem .5rem;
+  margin-top:.4rem;font-size:.8rem;
+}
+.cap .supplied::before{
+  content:"";width:9px;height:9px;border:1.6px solid var(--yarn);border-radius:2px;
+  display:inline-block;
+}
+
+/* --------------------------------------------------------------- selector */
+fieldset{border:0;padding:0;margin:1.5rem 0 0}
+legend{
+  font-size:.82rem;font-weight:700;letter-spacing:.055em;text-transform:uppercase;
+  color:var(--ink-faint);padding:0 0 .3rem;
+}
+.legend-sub{font-size:.88rem;color:var(--ink-soft);margin:.1rem 0 .9rem;line-height:1.45}
+
+.opt{
+  display:grid;grid-template-columns:26px 1fr;align-items:start;gap:.85rem;
+  padding:.95rem 1rem;margin-bottom:.5rem;
+  background:#FFFDF8;border:1.5px solid var(--rule);border-radius:12px;
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+  min-height:70px;
+}
+.opt:hover{border-color:rgba(147,55,42,.35)}
+.opt input{
+  appearance:none;-webkit-appearance:none;
+  width:24px;height:24px;margin:.15rem 0 0;
+  border:2px solid var(--rule);border-radius:50%;
+  background:transparent;cursor:pointer;
+  position:relative;flex:0 0 auto;
+  transition:border-color .15s ease;
+}
+.opt input:checked{border-color:var(--yarn);border-width:7px}
+.opt input:focus-visible{outline:3px solid var(--yarn);outline-offset:3px}
+.opt:has(input:checked){background:var(--yarn-wash);border-color:var(--yarn)}
+.opt .t{display:block;font-weight:700;font-size:.98rem;margin-bottom:.1rem;letter-spacing:-.005em}
+.opt .d{display:block;font-size:.86rem;color:var(--ink-soft);line-height:1.42}
+
+/* ------------------------------------------------------------------ counts */
+.counts{margin-top:1.9rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{
+  text-align:left;font-size:.82rem;font-weight:700;letter-spacing:.055em;
+  text-transform:uppercase;color:var(--ink-faint);padding-bottom:.5rem;
+}
+th{
+  text-align:left;font-size:.76rem;font-weight:600;color:var(--ink-faint);
+  padding:.25rem .3rem .55rem;border-bottom:1.5px solid var(--rule);
+  letter-spacing:.02em;
+}
+th.n,td.n{text-align:right}
+td{
+  padding:.72rem .3rem;border-bottom:1px solid var(--rule-soft);
+  font-size:.95rem;vertical-align:baseline;
+}
+td.row{color:var(--ink-soft);font-weight:600;font-size:.9rem;width:4.6rem}
+td.n{font-size:1.28rem;font-weight:700;letter-spacing:-.02em;width:4.2rem}
+td.state{text-align:right;font-size:.8rem;font-weight:600;white-space:nowrap;width:7rem}
+.matches{color:var(--good)}
+.worked-out{color:var(--ink-faint)}
+.as-printed{color:var(--ink-soft)}
+.not-sure{color:var(--warn)}
+tr.unsure td{background:var(--warn-wash)}
+tr.unsure td.row{color:var(--warn)}
+tr.range td{background:var(--paper-deep);font-size:.85rem;color:var(--ink-soft)}
+
+/* ------------------------------------------------------------------ footer */
+footer{
+  margin-top:2.4rem;padding-top:1.1rem;border-top:1px solid var(--rule);
+  font-size:.8rem;color:var(--ink-faint);line-height:1.5;
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media (prefers-reduced-motion:no-preference){
+  .verdict,.fig,.counts{animation:rise .28s cubic-bezier(.2,.7,.3,1) both}
+  .fig{animation-delay:.05s}
+  .counts{animation-delay:.1s}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="mark">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <path d="M6 20c0-5 3-8 7-8s6 3 6 7" stroke="#93372A" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M13 12c0-4 2.5-6.5 6-6.5" stroke="#93372A" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+      </svg>
+      StitchCheck
+    </p>
+    <h1 class="tag">Paste a pattern. Get a stitch count for every row — and see the shape.</h1>
+  </header>
+
+  <form class="paste" id="form" autocomplete="off">
+    <label class="lbl" for="pattern">Your pattern</label>
+    <textarea id="pattern" spellcheck="false" placeholder="Row 1: ch 31, dc in 2nd ch from hook (30 sts)…">
+Panels (make 2):
+Row 1: In MC, ch 8, starting in 2nd ch from hook, sc in each ch (7 sts), ch 1, turn.
+
+Row 2: Inc twice, sc 3, inc twice (11 sts), ch 1, turn.
+
+Row 3: Inc twice, sc 7, inc twice (15 sts), ch 1, turn.
+
+Row 4: Inc, sc 13, inc (17 sts), ch 1, turn.
+
+Row 5: Inc, sc 15, inc (19 sts), ch 1, turn.
+
+Row 6: Sc in each st (19 sts), ch 1, turn.
+
+Row 7: Inc, sc 17, inc (21 sts), ch 1, turn.
+
+Rows 8-14: Sc in each st (21 sts), ch 1, turn.
+
+Place a stitch marker in the first and last stitch of row 8.
+
+Row 15: Dec, sc 17, dec (19 sts), ch 1, turn.
+
+Row 16: Sc in each st (19 sts), ch 1, turn.
+
+Row 17: Dec, sc 15, dec (17 sts), ch 1, turn.
+
+Row 18: Dec, sc 13, dec (15 sts), ch 1, turn.
+
+Row 19: Dec twice, sc 7, dec twice (11 sts), ch 1, turn.
+
+Row 20: Dec twice, sc 3, dec twice (7 sts), ch 1, turn.
+
+Row 21: Dec, sc 3, dec (5 sts).
+
+Tie off. Weave ends to the back. Set aside.
+
+Beard (make 1):
+Rnd 1: In white, work 6 sc into a MR (6 sts)
+
+Rnd 2: *Inc, sc 2, repeat from * once more (8 sts)
+
+Rnd 3: Sc, inc, sc 3, inc, sc 2 (10 sts)
+
+Rnd 4: Sc, inc in next 3 sts, sc 2, inc in next 3 sts, sc (16 sts)
+
+Rnd 5: Sc 2, inc in next 3 sts, sc 5, inc in next 3 sts, sc 3 (22 sts)
+
+Rnd 6: Sc 3, inc in next 3 sts, sc 9, inc in next 3 sts, sc 4 (28 sts)
+
+Rnd 7: Sc 5, inc in next 3 sts, sc 11, inc in next 3 sts, sc 6 (34 sts)
+
+Rnd 8: Sc in each st (34 sts)
+
+Rnd 9: Sc 7, inc in next 3 sts, sc 14, inc in next 3 sts, sc 7 (40 sts)
+
+Rnds 10-15: Sc in each st (40 sts)
+
+Tie off. Stuff lightly. Flatten the top edge and insert hook into the first st through both layers. Continue to round 16.
+</textarea>
+
+    <div class="pill" id="pill">
+      <span id="dialectText">Reading as <b>US terms</b></span>
+      <span class="ev" id="dialectEv">found “sc”</span>
+      <button type="button" id="flip">It's UK</button>
+    </div>
+
+    <button class="go" type="submit">
+      Check my pattern
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </form>
+
+  <div id="out" aria-live="polite"></div>
+
+  <footer>
+    Nothing you paste leaves this device. No account, nothing saved.
+  </footer>
+</div>
+
+<script src="core.js"></script>
+<script src="render.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var forcedDialect = null;
+
+  // Single source of truth for the construction choice, per section index.
+  // The radio's visual state and the drawing both read from this, so they
+  // cannot disagree - a previous version let the DOM hold the state and the
+  // two drifted apart for a frame.
+  var selected = {};
+  function selectedMode(idx) { return selected[idx] || 'flat'; }
+  function selectedIndexFor(r) {
+    var m = r.name.match(/^shape-(\d+)$/);
+    return m ? m[1] : null;
+  }
+
+  var STATE_LABEL = {
+    'matches':     'Matches',
+    'worked-out':  'Worked out',
+    'as-printed':  'As printed',
+    'not-sure':    'Not sure',
+    'mismatch':    'Doesn\u2019t add up'
+  };
+
+  function modeFor(section, chosen) {
+    if (chosen) return chosen;
+    // Default is flat, always. Volume is never implied uninvited.
+    return 'flat';
+  }
+
+  function buildFigure(section, mode) {
+    var widths = section.widths;
+    var fig = document.createElement('figure');
+    fig.className = 'fig';
+    fig.style.margin = '0';
+
+    var head = document.createElement('div');
+    head.className = 'fig-head';
+    var h3 = document.createElement('h3');
+    h3.textContent = section.name;
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var peak = Math.max.apply(null, widths);
+    // Say which part this is. A page-level "all 36 rows" next to a figure
+    // reading "21 rows" reads like a contradiction unless each part names
+    // itself.
+    meta.textContent = widths.length + ' rows \u00b7 widest ' + peak + ' stitches';
+    head.appendChild(h3); head.appendChild(meta);
+
+    var canvas = document.createElement('div');
+    canvas.className = 'canvas';
+
+    // Draw at a size that is genuinely readable on a phone: 13px cells rather
+    // than 9px. If the widest row then exceeds the screen, the canvas scrolls
+    // sideways, which is better than shrinking the whole chart into illegibility.
+    var cell = 13;
+    var svg;
+    if (mode === 'round') {
+      svg = StitchRender.render(widths, 'round', { cell: cell - 2, pad: 16 });
+    } else if (mode === 'seamed') {
+      svg = StitchRender.render(widths, 'seamed', { cell: cell, pad: 14 });
+    } else {
+      svg = StitchRender.render(widths, 'flat', { cell: cell, pad: 14 });
+    }
+    canvas.innerHTML = svg;
+
+    // Uncertainty is drawn, not described.
+    if (section.unsure && section.unsure.length && mode === 'flat') {
+      canvas.insertAdjacentHTML('beforeend',
+        StitchRender.jagged(widths, section.unsure, { cell: cell, pad: 14 }));
+    }
+
+    // Tell her she can pan, but only when the chart actually overflows.
+    // Measured after a layout tick: checking synchronously right after
+    // innerHTML returns pre-layout sizes and the hint never fires.
+    requestAnimationFrame(function () {
+      var svgEl = canvas.querySelector('svg');
+      if (!svgEl) return;
+      if (canvas.scrollWidth - canvas.clientWidth > 8) {
+        var zh = document.createElement('span');
+        zh.className = 'zoomhint';
+        zh.textContent = 'Swipe the chart sideways to see it all';
+        canvas.insertAdjacentElement('afterend', zh);
+      }
+    });
+
+    var cap = document.createElement('p');
+    cap.className = 'cap';
+    if (mode === 'round') {
+      cap.innerHTML = 'Shown joined up.<br><span class="supplied">Because you told us it\u2019s worked in the round</span>';
+    } else if (mode === 'seamed') {
+      cap.innerHTML = 'Shown as a flat piece with its seam.<br><span class="supplied">Because you told us it\u2019s sewn up afterwards</span>';
+    } else {
+      cap.textContent = 'Shown flat, one cell per stitch.';
+    }
+
+    fig.appendChild(head); fig.appendChild(canvas); fig.appendChild(cap);
+    return fig;
+  }
+
+  function buildSelector(section, idx) {
+    var fs = document.createElement('fieldset');
+    var lg = document.createElement('legend');
+    lg.textContent = 'How is this piece made?';
+    var sub = document.createElement('p');
+    sub.className = 'legend-sub';
+    sub.textContent = 'It changes the picture, never the numbers.';
+
+    var opts = [
+      ['flat',   'Worked flat',              'Back and forth, not joined'],
+      ['round',  'Worked in the round',      'Every round joins back on itself \u2014 a tube or a dome'],
+      ['seamed', 'Worked flat, then sewn up','Made as a sheet, joined with a seam']
+    ];
+    fs.appendChild(lg); fs.appendChild(sub);
+
+    opts.forEach(function (o, i) {
+      var lab = document.createElement('label');
+      lab.className = 'opt';
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'shape-' + idx;
+      input.value = o[0];
+      input.checked = (o[0] === selectedMode(idx));
+      input.addEventListener('change', function () {
+        selected[idx] = o[0];
+        redraw();
+      });
+
+      var txt = document.createElement('span');
+      txt.innerHTML = '<span class="t">' + o[1] + '</span><span class="d">' + o[2] + '</span>';
+      lab.appendChild(input); lab.appendChild(txt);
+      fs.appendChild(lab);
+    });
+    return fs;
+  }
+
+  function buildCounts(section) {
+    var box = document.createElement('div');
+    box.className = 'counts';
+    var t = document.createElement('table');
+
+    var cap = document.createElement('caption');
+    cap.textContent = section.name + ' \u00b7 every row';
+    t.appendChild(cap);
+
+    var thead = document.createElement('thead');
+    thead.innerHTML = '<tr><th>Row</th><th class="n">Stitches</th><th style="text-align:right">Check</th></tr>';
+    t.appendChild(thead);
+
+    var tb = document.createElement('tbody');
+    var lastLabel = null;
+    section.rows.forEach(function (r) {
+      // Collapse identical consecutive rows so 8-14 reads as one line.
+      var label = String(r.label);
+      var tr = document.createElement('tr');
+      if (r.confidence === 'not-sure') tr.className = 'unsure';
+      tr.innerHTML =
+        '<td class="row">' + label + '</td>' +
+        '<td class="n">' + (r.shown != null ? r.shown : '\u2014') + '</td>' +
+        '<td class="state ' + r.confidence + '">' + (STATE_LABEL[r.confidence] || '') + '</td>';
+      tb.appendChild(tr);
+      lastLabel = label;
+    });
+    t.appendChild(tb);
+    box.appendChild(t);
+    return box;
+  }
+
+  var lastResult = null;
+
+  /**
+   * Re-render only the figures, in place, using the currently selected modes.
+   * Each figure sits in a slot so redraw never has to move nodes around -
+   * the first version appended figures and then tried to re-order them, which
+   * produced duplicates.
+   */
+  function redraw() {
+    if (!lastResult) return;
+
+    // Figures are drawn from `selected`; radios already reflect it. No DOM
+    // reading, so the two can never disagree.
+    lastResult.sections.forEach(function (sec, i) {
+      var slot = document.getElementById('figslot-' + i);
+      if (!slot || !sec.widths.length) return;
+      slot.innerHTML = '';
+      slot.appendChild(buildFigure(sec, selectedMode(i)));
+    });
+  }
+
+  function run() {
+    var text = $('pattern').value;
+    if (!text.trim()) { $('out').innerHTML = ''; return; }
+
+    var res = StitchCore.analyse(text, forcedDialect ? { dialect: forcedDialect } : {});
+    lastResult = res;
+
+    // --- dialect pill, always honest about how we know
+    var d = res.dialect;
+    if (d.basis === 'user') {
+      $('dialectText').innerHTML = 'Reading as <b>' + d.dialect + ' terms</b>';
+      $('dialectEv').textContent = 'you chose this';
+    } else if (d.basis === 'ambiguous') {
+      $('dialectText').innerHTML = 'Assuming <b>US terms</b>';
+      $('dialectEv').textContent = 'no clue either way \u2014 counts are the same';
+    } else if (d.basis === 'mixed') {
+      $('dialectText').innerHTML = 'Reading as <b>' + d.dialect + ' terms</b>';
+      $('dialectEv').textContent = 'mixed terms \u2014 double-check';
+    } else {
+      var ev = (d.dialect === 'US' ? d.evidence.us : d.evidence.uk).join(', ');
+      $('dialectText').innerHTML = 'Reading as <b>' + d.dialect + ' terms</b>';
+      $('dialectEv').textContent = ev ? 'found \u201c' + ev + '\u201d' : '';
+    }
+    $('flip').textContent = forcedDialect
+      ? 'Use ' + (forcedDialect === 'UK' ? 'US' : 'UK') + ' terms'
+      : 'It\u2019s ' + (d.dialect === 'US' ? 'UK' : 'US');
+
+    // --- tally
+    var out = $('out');
+    out.innerHTML = '';
+    var totalRows = 0, ok = 0, mism = 0, unsure = 0, printed = 0;
+    res.sections.forEach(function (s) {
+      s.rows.forEach(function (r) {
+        totalRows++;
+        if (r.confidence === 'matches') ok++;
+        else if (r.confidence === 'mismatch') mism++;
+        else if (r.confidence === 'not-sure') unsure++;
+        else if (r.confidence === 'as-printed') printed++;
+      });
+    });
+
+    if (!totalRows) {
+      out.innerHTML = '<div class="verdict bad"><h2>I couldn\u2019t find any rows in that.</h2>' +
+        '<p>Patterns need lines starting with Row, Rnd, Rows or Rnds. Try pasting again.</p></div>';
+      return;
+    }
+
+    // --- verdict
+    var v = document.createElement('div');
+    v.className = 'verdict' + (mism || unsure ? ' bad' : '');
+    var head, sub;
+    if (mism) {
+      head = mism + (mism === 1 ? ' row doesn\u2019t' : ' rows don\u2019t') + ' add up.';
+      sub = 'A printed count disagrees with what the stitches make. The row is marked below.';
+    } else if (unsure) {
+      head = 'Mostly clean, ' + unsure + ' row' + (unsure === 1 ? '' : 's') + ' I couldn\u2019t check.';
+      sub = 'Those are marked so you know not to rely on them.';
+    } else {
+      head = 'All ' + totalRows + ' rows add up.';
+
+      // The summary must describe what actually happened, per row. An earlier
+      // version branched on `printed` alone and told Emma the pattern had no
+      // printed counts when every row had one - the same class of dishonesty
+      // as calling an unchecked row a match.
+      var bits = [];
+      if (ok)      bits.push(ok + ' checked against the pattern\u2019s own counts');
+      if (printed) bits.push(printed + ' taken as printed, not checked');
+      if (!ok && !printed) bits.push('worked out from the stitches \u2014 the pattern didn\u2019t print any');
+
+      sub = bits.join('; ') + '.';
+      if (!ok && !printed) {
+        sub = 'Worked out from the stitches; the pattern didn\u2019t print counts.';
+      }
+    }
+    v.innerHTML = '<h2>' + head + '</h2><p>' + sub + '</p>';
+    out.appendChild(v);
+
+    // --- figures first, then the question, then the table
+    res.sections.forEach(function (sec, i) {
+      if (!sec.widths.length) return;
+      var slot = document.createElement('div');
+      slot.id = 'figslot-' + i;
+      out.appendChild(slot);
+    });
+
+    res.sections.forEach(function (sec, i) {
+      if (!sec.widths.length) return;
+      out.appendChild(buildSelector(sec, i));
+    });
+
+    res.sections.forEach(function (sec) {
+      if (!sec.rows.length) return;
+      out.appendChild(buildCounts(sec));
+    });
+
+    redraw();
+  }
+
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  $('flip').addEventListener('click', function () {
+    var cur = forcedDialect || (lastResult ? lastResult.dialect.dialect : 'US');
+    forcedDialect = (cur === 'US') ? 'UK' : 'US';
+    run();
+  });
+
+  // Live, but gently: re-verify after she stops typing.
+  var t = null;
+  $('pattern').addEventListener('input', function () {
+    clearTimeout(t);
+    t = setTimeout(run, 550);
+  });
+})();
+</script>
+</body>
+</html>
