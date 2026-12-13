@@ -382,7 +382,13 @@
 
     // --- "Ch 3 (counts as dc), then work 11 dc into the ring" without the
     // literal phrase "magic ring" nearby (it can appear earlier in the line).
-    var chCounted2 = text.match(/ch\s+(\d+)\s*<counts?\s+as\s+(?:a\s+)?(sc|dc|hdc|htr|tr|dtr)>[^]*?(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\s*(?:into|in|around)\b/);
+    //
+    // This must stay TIGHT. An earlier version used [^]*? to bridge from the
+    // chain to the next "N dc in", which happily jumped across a clause
+    // boundary and read "2 dc in each of the next 5 sts" as the ring count,
+    // turning a 13-stitch wing into 3. Only bridge within the same clause:
+    // no full stops, no commas that begin a new instruction.
+    var chCounted2 = text.match(/ch\s+(\d+)\s*<counts?\s+as\s+(?:a\s+)?(sc|dc|hdc|htr|tr|dtr)>[^.,;]{0,40}?\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\s*(?:into|in|around)\b/);
     if (chCounted2) {
       return { produces: 1 + (+chCounted2[3]), consumes: 0, understood: true, skipped: skipped };
     }
@@ -399,6 +405,22 @@
 
     var mr = text.match(/(?:work\s+|^|\s)(\d+)\s*(?:sc|dc|hdc)\s*(?:into|in|around)\s*(?:the\s+)?(?:a\s+)?(?:mr|magic\s+(?:ring|circle)|ring)/);
     if (mr) return { produces: +mr[1], consumes: 0, understood: true, skipped: skipped };
+
+    // --- "2 dc in each of the next 5 sts" / "2 sc in each of next 3 sts"
+    // N stitches into each of M stitches = N*M produced, M consumed.
+    //
+    // This is a FRAGMENT, not necessarily the whole row: "Ch 3 (counts as dc),
+    // dc in the same st, 2 dc in each of the next 5 sts, dc in the last st"
+    // contains two more stitches besides the grouped one. So we remove the
+    // fragment, record what it contributes, and let the rest of the row be
+    // counted normally rather than returning early.
+    var perEach = text.match(/\b(\d+)\s*(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+each\s+(?:of\s+)?(?:the\s+)?(?:next\s+)?(\d+)\s*(?:sts?|stitches)\b/);
+    var eachConsumed = 0, eachProduced = 0;
+    if (perEach) {
+      eachConsumed = +perEach[3];
+      eachProduced = (+perEach[1]) * (+perEach[3]);
+      text = text.replace(perEach[0], ' ');
+    }
 
     // --- "2 sc in each st around" : an increase in every stitch.
     // Width doubles per extra stitch. "2 sc in each st" is the multi-size
@@ -439,14 +461,13 @@
     // Treating "chain counts" as "+1 every row" makes a correct constant-width
     // dc pattern diverge by one stitch per row, which is exactly the false
     // positive this was meant to prevent.
-    if (/in each st|sc across|dc across|across\b/.test(text)) {
-      if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
-      return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
-    }
-
-    // --- chain start: "ch 31, dc in 3rd ch from hook" => 29, not 31.
-    // The starting chain spends (N-1) stitches, and working into the Nth
-    // chain means you skip N-1 of them. Off-by-one here poisons every later row.
+    // --- chain start FIRST: "ch 31, dc in 3rd ch from hook" => 29, not 31.
+    //
+    // This must be checked before the "in each st / across" rule below, because
+    // a foundation row often reads "Sc in the 2nd ch from the hook and in each
+    // ch across" — it contains the word "across" but it is a starting row with
+    // no row beneath it, so the carry-forward rule has no width to carry and
+    // wrongly reports the row as unreadable.
     var chStart = text.match(/\bch\s+(\d+)\b/);
     if (chStart && /from hook|in each ch|into the (?:next )?ch|starting in/.test(text)) {
       var chains = +chStart[1];
@@ -459,9 +480,19 @@
       // For taller stitches the skipped chains become the first stitch, so the
       // row is one longer than the number of stitches physically worked.
       var tc = findTurningChain(body, dialect);
-      if (tc && tc.counts && nth) made += 0;   // the skipped chains already counted
+      // "turning the corner" of an oval: "3 sc in the last ch, then continue
+      // along the other side" works the same chain twice. Only count that when
+      // the pattern spells it out.
+      var corner = text.match(/\b(\d+)\s*(sc|dc|hdc)\s+in\s+the\s+last\s+ch\b/);
+      if (corner) made += (+corner[1] - 1);
       return { produces: made, consumes: 0, understood: made > 0, skipped: skipped };
     }
+
+    if (/in each st|sc across|dc across|across\b/.test(text)) {
+      if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
+      return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
+    }
+
 
     // --- bracketed repeat groups: "(sc, inc) x6" / "(sc 2, inc) x6"
     //
@@ -603,8 +634,8 @@
     // Fold in the bracketed groups and multi-stitch increases counted above.
     // These are separate because a group's multiplier applies to the group as a
     // whole, not to each stitch inside it.
-    produces += groupProduced + pendingIncrease;
-    consumes += groupConsumed;
+    produces += groupProduced + pendingIncrease + eachProduced;
+    consumes += groupConsumed + eachConsumed;
 
     // --- strip known filler. 'turn' and the turning chain are instructions,
     // not arithmetic, and must never mark a row as unparseable.

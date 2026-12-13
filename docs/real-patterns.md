@@ -158,3 +158,47 @@ design premise is that it never lies about what it checked.
 version of this parser looked fine against made-up input. It took public
 patterns — written by other people, for other purposes, with their own typos —
 to find out what it could not read.
+
+---
+
+## Trust metrics — the numbers that actually decide adoption
+
+Row coverage answers "how much did you check?". A crocheter's actual questions
+are different:
+
+1. **If I go wrong, will it tell me?** — recall
+2. **If I'm right, will it leave me alone?** — precision, i.e. no false alarms
+
+A tool with 60% coverage and zero false alarms is useful. A tool with 95%
+coverage that cries wolf once is finished, because she stops believing it.
+Precision matters more than coverage, and coverage is the easier number to
+quote, which is why I quoted it first. That was the wrong instinct.
+
+Method (`app/trust-metrics.js`): take each real pattern, corrupt one declared
+count at a time (±1), and check that exactly that row is flagged. Run the
+uncorrupted patterns too — any flag there is a false alarm.
+
+**Results:**
+
+| Metric | Result |
+|---|---|
+| False alarms on correct patterns | **0** |
+| Corrupted-row detection (recall) | 118/124 (95%) |
+| Corruptions flagged on exactly one row | 104/118 (88%) |
+| Corruptions that cascaded to later rows | 14/118 |
+
+**The 6 misses are all rows the parser never claimed to verify** — the dragon's
+belly patch (2) and wing row 2 (1), counted ±1 each way. It prints "as printed"
+there rather than a number, so a wrong number cannot be *detected* but is also
+never *endorsed*. That is the correct trade: silence, not a false pass.
+
+**The cascade number is the one to watch.** When a row's count changes, every
+downstream row that carries width is now wrong too — legitimately, because it
+is. Those 14 are not collateral errors, they are consequences. But it means the
+UI must lead with the *first* flagged row, or Emma sees twelve errors for one
+mistake and concludes the tool is broken.
+
+**Still not measured: style-class behaviour.** I know the dino hat scores lower
+than the dragon. I have not established whether the cause is "multi-size",
+"garments", or "patterns that omit counts" — three hypotheses I have not
+separated. With four patterns I cannot, and I should not guess at which it is.
