@@ -1,12 +1,12 @@
 # StitchCheck
 
-A validator for hand-written knitting patterns. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
+A validator for hand-written crochet (and later knitting) patterns. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
 
-Think of it as `lean` for knitting patterns — except honest about the fact that arithmetic can't tell whether the thing will fit.
+Think of it as `lean` for fibre-craft patterns — except honest about the fact that arithmetic can't tell whether the thing will fit.
 
 ## What it actually does
 
-Knitting notation is closer to a formal language than it looks. Each stitch consumes and produces a known number of stitches:
+Crochet notation is closer to a formal language than it looks. Each stitch consumes and produces a known number of stitches:
 
 | Stitch | Consumes | Produces |
 |---|---|---|
