@@ -1,0 +1,39 @@
+# StitchCheck
+
+A validator for hand-written knitting patterns. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
+
+Think of it as `lean` for knitting patterns — except honest about the fact that arithmetic can't tell whether the thing will fit.
+
+## What it actually does
+
+Knitting notation is closer to a formal language than it looks. Each stitch consumes and produces a known number of stitches:
+
+| Stitch | Consumes | Produces |
+|---|---|---|
+| `k`, `p` | 1 | 1 |
+| `k2tog`, `ssk` | 2 | 1 |
+| `yo` | 0 | 1 |
+| `kfb` | 1 | 2 |
+
+A row is valid when the stitches it works exactly match the stitches available from the row below. That's a fold over the row, and it's checkable.
+
+**It catches:** miscounted rows, typos in stitch names, unbalanced repeats, rows that quietly gain or lose stitches.
+
+**It does not catch:** whether the finished object fits. Gauge, yarn choice, and body measurements are outside the formal system. A pattern can be arithmetically perfect and still knit up 15cm too small.
+
+## Status
+
+Early. See [PLAN.md](PLAN.md) for the current plan — which is explicitly disposable.
+
+Phase 0 is blocking: we need real patterns from a real knitter before the parser design is anything other than guesswork.
+
+## Prior art
+
+- **Purl** — [arXiv 1606.08708](https://arxiv.org/abs/1606.08708), "Domain Specific Language for Modular Knitting Pattern Definitions". A pattern compiler with AST, verification and HTML output. Our verifier design follows its `rowState` model.
+- **`@knitting-tools/core`** (npm) — knitting pattern engine.
+- **`knitting_parse`** (crates.io) — Rust knitting pattern parser.
+- **Craft Yarn Council** — the standard chart symbol set, free at yarnstandards.com.
+
+## Scope
+
+v1 is **written notation, knitting only, flat pieces**. Crochet is a separate algebra (and UK/US `dc` means different things) — deliberately out of scope until proven otherwise.
