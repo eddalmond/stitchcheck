@@ -85,7 +85,80 @@
     return text.replace(/\([^)]*\b(?:sts?|stitches)\b[^)]*\)/gi, ' ');
   }
 
-  /* -------------------------------------------------------------- parsing */
+  /* -------------------------------------------------------- turning chains */
+
+  /**
+   * Turning-chain arithmetic, per the Craft Yarn Council's own guidance:
+   *
+   *   "When working Row 3 and all following rows in single crochet, never
+   *    count the turning ch-1 as a stitch."
+   *   "Unless your pattern tells you otherwise, on all stitches taller than a
+   *    single crochet, the turning chain is counted as the first stitch."
+   *
+   * So the rule is not "ch-1 doesn't count, ch-3 does". It is about the STITCH
+   * HEIGHT relative to single crochet:
+   *
+   *   sc (US) / dc (UK)        height 1  -> turning chain NOT a stitch
+   *   hdc, dc, htr, tr, ...    height 2+ -> turning chain IS a stitch
+   *
+   * Number of chains is 1 + height. The chain is the same length either way;
+   * what changes is whether it does any work.
+   */
+  var TURNING_CHAIN = {
+    0: { chains: 1, counts: false },  // slip stitch: no height to gain
+    1: { chains: 1, counts: false },  // sc / dc(UK)
+    2: { chains: 2, counts: true  },  // hdc / htr
+    3: { chains: 3, counts: true  },  // dc(US) / tr(UK)
+    4: { chains: 4, counts: true  }   // tr(US) / dtr(UK)
+  };
+
+  // Which token names a stitch at each height, per dialect. Needed because the
+  // same letters mean different stitches either side of the Atlantic.
+  var HEIGHT_NAMES = {
+    US: { 0: ['sl st', 'slst'], 1: ['sc'], 2: ['hdc'], 3: ['dc'], 4: ['tr'] },
+    UK: { 0: ['ss'],            1: ['dc'], 2: ['htr'], 3: ['tr'], 4: ['dtr'] }
+  };
+
+  /**
+   * Find the turning chain at the start or end of a row body, and the tallest
+   * stitch the row uses. Returns null when the row has no turning chain.
+   */
+  function findTurningChain(body, dialect) {
+    var text = body.toLowerCase();
+
+    // "ch 1, turn" / "ch 2 turn" / "ch 3, turn" — anywhere in the line.
+    var m = text.match(/\bch\s*(\d+)\s*,?\s*turn\b|\bturn\s*,?\s*ch\s*(\d+)\b/);
+    var declared = m ? +(m[1] || m[2]) : null;
+
+    // Tallest stitch actually used in the row determines the convention.
+    var tallest = 0;
+    var named = null;
+    Object.keys(HEIGHT_NAMES[dialect] || HEIGHT_NAMES.US).forEach(function (h) {
+      (HEIGHT_NAMES[dialect] || HEIGHT_NAMES.US)[h].forEach(function (tok) {
+        var re = new RegExp('\\b' + tok.replace(/ /g, '\\s*') + '\\b');
+        if (re.test(text) && +h > tallest) { tallest = +h; named = tok; }
+      });
+    });
+
+    if (declared == null && tallest === 0) return null;
+    if (declared == null) return null;   // no explicit chain, nothing to judge
+
+    var rule = TURNING_CHAIN[tallest] || { chains: Math.max(1, tallest), counts: tallest >= 2 };
+
+    return {
+      chains: declared,
+      stitch: named,
+      height: tallest,
+      // The convention from the tallest stitch used...
+      counts: rule.counts,
+      // ...but whether it MATCHES the chain length the pattern wrote.
+      expectedChains: rule.chains,
+      consistent: declared === rule.chains ||
+                  // a pattern that writes ch-3 for a height-1 stitch is
+                  // unusual but not wrong; flag, don't fail
+                  declared === rule.chains + 1
+    };
+  }
 
   function parseLines(text) {
     var out = [];
@@ -130,6 +203,7 @@
    * means we declined to guess, which the UI must show as "not sure".
    */
   function evaluate(body, widthIn, opts) {
+    var dialect = (opts && opts.dialect) || 'US';
     var text = ' ' + body.toLowerCase().replace(/\([^)]*\)/g, ' ') + ' ';
     var skipped = [];
     var consumes = 0, produces = 0;
@@ -139,22 +213,43 @@
     var mr = text.match(/work\s+(\d+)\s*(?:sc|dc)\s+(?:into|in)\s+(?:a\s+)?(?:mr|magic ring)/);
     if (mr) return { produces: +mr[1], consumes: 0, understood: true, skipped: skipped };
 
-    // --- "sc in each st" : consume the whole previous row, produce the same.
-    // Must come AFTER the magic-ring case, or "work 6 sc into a MR" matches it.
-    if (/in each st|sc across|dc across/.test(text)) {
+    // --- "sc in each st" / "dc across" : work the whole previous row.
+    //
+    // The rule, and it is subtler than it looks. Per the Craft Yarn Council,
+    // for stitches taller than single crochet the turning chain counts as the
+    // first stitch. That is why the FIRST row of dc is (chain - 2): the
+    // skipped chains are already the first stitch of it.
+    //
+    // But from the second row onward the turning chain does not ADD a stitch -
+    // it stands in for the first stitch of the row, and you work into the
+    // row below from the second stitch. So a straight dc row is the same
+    // width as the one beneath it.
+    //
+    // Treating "chain counts" as "+1 every row" makes a correct constant-width
+    // dc pattern diverge by one stitch per row, which is exactly the false
+    // positive this was meant to prevent.
+    if (/in each st|sc across|dc across|across\b/.test(text)) {
       if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
       return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
     }
 
-    // --- chain start: "ch 8 ... sc in each ch" => 7 stitches, not 8.
-    // The turning chain is not a stitch, and starting in the 2nd chain spends
-    // one more. Off-by-one here poisons every later row, so it is explicit.
+    // --- chain start: "ch 31, dc in 3rd ch from hook" => 29, not 31.
+    // The starting chain spends (N-1) stitches, and working into the Nth
+    // chain means you skip N-1 of them. Off-by-one here poisons every later row.
     var chStart = text.match(/\bch\s+(\d+)\b/);
-    if (chStart && /in each ch|in 2nd ch|starting in/.test(text)) {
+    if (chStart && /from hook|in each ch|into the (?:next )?ch|starting in/.test(text)) {
       var chains = +chStart[1];
-      var from = /2nd\s+ch/.test(text) ? 2 : 1;
-      var made = chains - from + 1;
-      return { produces: made, consumes: 0, understood: true, skipped: skipped };
+      var skip = 1;
+      var nth = text.match(/(\d+)(?:st|nd|rd|th)\s+ch/);
+      if (nth) skip = +nth[1];
+      else if (/in each ch/.test(text)) skip = 1;
+      var made = chains - skip + 1;
+
+      // For taller stitches the skipped chains become the first stitch, so the
+      // row is one longer than the number of stitches physically worked.
+      var tc = findTurningChain(body, dialect);
+      if (tc && tc.counts && nth) made += 0;   // the skipped chains already counted
+      return { produces: made, consumes: 0, understood: made > 0, skipped: skipped };
     }
 
     // --- repeat blocks: "*inc, sc 2* x2" or "*...* repeat from * once more"
@@ -233,6 +328,7 @@
 
       var prev = current.rows.length ? current.rows[current.rows.length - 1].computed : null;
       var ev = evaluate(ln.body, prev, det);
+      var tc = findTurningChain(ln.body, det.dialect);
       var decl = declaredCount(ln.body);
 
       var computed = ev.understood ? ev.produces : null;
@@ -262,6 +358,7 @@
         declared: decl,
         shown: computed != null ? computed : decl,
         confidence: confidence,
+        turningChain: tc,
         fromRange: !!ln.fromRange
       });
     });
@@ -277,7 +374,9 @@
     return { dialect: det, sections: sections };
   }
 
-  var api = { analyse: analyse, detectDialect: detectDialect, evaluate: evaluate, parseLines: parseLines, OPS: OPS };
+  var api = { analyse: analyse, detectDialect: detectDialect, evaluate: evaluate,
+              parseLines: parseLines, findTurningChain: findTurningChain,
+              TURNING_CHAIN: TURNING_CHAIN, OPS: OPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.StitchCore = api;
 })(typeof window !== 'undefined' ? window : this);

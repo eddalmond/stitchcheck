@@ -74,3 +74,29 @@ never by looking:
   photoreal, and adding a gradient would make it prettier and less honest.
 - Growth-after-joining for seamed pieces isn't modelled.
 - Turning-chain arithmetic isn't implemented yet; it needs real samples.
+
+## Turning chains
+
+Implemented against the Craft Yarn Council's published rule, not intuition:
+
+> "When working Row 3 and all following rows in single crochet, never count
+> the turning ch-1 as a stitch."
+> "Unless your pattern tells you otherwise, on all stitches taller than a
+> single crochet, the turning chain is counted as the first stitch."
+
+The subtlety that cost two wrong implementations: **the turning chain changes
+the count on row 1, but not on later rows.**
+
+- Row 1 of dc: `ch 32, dc in 3rd ch` -> 30. The two skipped chains *are* the
+  first stitch, so the foundation chain is two longer than the stitch count.
+- Row 2 onward of dc: `dc across` -> same width as the row below. The turning
+  chain *stands in for* the first stitch rather than adding one.
+
+First implementation treated "chain counts" as "+1 every row", which made a
+correct constant-width dc pattern diverge by one stitch per row — the exact
+false positive the feature was meant to prevent. Second implementation
+over-corrected to "never adds", breaking row 1.
+
+Run `node test-turning-chain.js` — 25 assertions covering foundation chains in
+both dialects, constant-width stability across four stitch types, deliberate
+mismatches still being caught, and Emma's real pattern unchanged.

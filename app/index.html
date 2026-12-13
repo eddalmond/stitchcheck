@@ -270,6 +270,15 @@ tr.unsure td{background:var(--warn-wash)}
 tr.unsure td.row{color:var(--warn)}
 tr.range td{background:var(--paper-deep);font-size:.85rem;color:var(--ink-soft)}
 
+/* turning-chain note: informational, not a failure */
+.tc-note{
+  margin:.9rem 0 0;padding:.75rem .9rem;
+  background:var(--warn-wash);border-radius:var(--r-sm);
+  font-size:.86rem;line-height:1.5;color:var(--ink-soft);
+  border-left:3px solid var(--warn);
+}
+.tc-note strong{color:var(--ink)}
+
 /* ------------------------------------------------------------------ footer */
 footer{
   margin-top:2.4rem;padding-top:1.1rem;border-top:1px solid var(--rule);
@@ -524,6 +533,28 @@ Tie off. Stuff lightly. Flatten the top edge and insert hook into the first st t
     return fs;
   }
 
+  /**
+   * A turning chain that contradicts the stitch height is a real, common
+   * pattern error - e.g. "ch 2, turn" before a row of dc, when a dc row needs
+   * ch 3. Surfaced as one quiet line under the table, never per-row clutter.
+   */
+  function turningChainNote(section) {
+    var bad = section.rows.filter(function (r) {
+      return r.turningChain && r.turningChain.consistent === false;
+    });
+    if (!bad.length) return null;
+
+    var first = bad[0].turningChain;
+    var el = document.createElement('p');
+    el.className = 'tc-note';
+    el.innerHTML = '<strong>' + bad.length + ' row' + (bad.length === 1 ? '' : 's') +
+      '</strong> chain' + (bad.length === 1 ? 's' : '') + ' ' + first.chains +
+      ' before a row of ' + (first.stitch || 'taller stitch') +
+      ', but that stitch usually needs ch\u2011' + first.expectedChains +
+      '. Worth a look \u2014 it may be deliberate.';
+    return el;
+  }
+
   function buildCounts(section) {
     var box = document.createElement('div');
     box.className = 'counts';
@@ -553,6 +584,10 @@ Tie off. Stuff lightly. Flatten the top edge and insert hook into the first st t
     });
     t.appendChild(tb);
     box.appendChild(t);
+
+    var tcNote = turningChainNote(section);
+    if (tcNote) box.appendChild(tcNote);
+
     return box;
   }
 
