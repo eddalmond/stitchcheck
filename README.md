@@ -1,6 +1,8 @@
 # StitchCheck
 
-A validator for hand-written crochet patterns in UK notation, worked in rows. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
+A web page that checks whether a crochet pattern you found online actually adds up — before you spend an evening on it.
+
+Paste in a pattern from Pinterest or a blog. StitchCheck tells you whether the rows reconcile, points at the one that doesn't, and shows what the fabric will look like. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
 
 Think of it as `lean` for fibre-craft patterns — except honest about the fact that arithmetic can't tell whether the thing will fit.
 
