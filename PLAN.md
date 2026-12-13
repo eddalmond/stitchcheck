@@ -63,16 +63,31 @@ A shape she recognises. This is not decoration — it does three jobs the valida
 
 **Tested — see `spikes/005-render/`.** A per-row silhouette reads as a bar chart, not as crochet ("a stack of planks"). Adding one cell per stitch fixes it: same data, same geometry, reads as fabric, and becomes countable. **Grid cells are the minimum viable render; a plain silhouette is not good enough.**
 
-### The 3D question, settled
+### The 3D question — resolved by asking
 
-The piece may be flat (panels) or round (beard). The pattern text **does not reliably distinguish them** — `Row` vs `Rnd` is used inconsistently, and both pieces have identical data shape ("a row of N stitches"). Therefore:
+The piece may be flat (panels) or round (beard). The pattern text **does not reliably distinguish them** — `Row` vs `Rnd` is used inconsistently, and both pieces have identical data shape ("a row of N stitches").
 
-- **Never draw volume.** No ellipses, no shading, no perspective. Implied 3D is right for the beard and a confident lie for the panel, and we cannot tell which we have.
-- **Draw flat, always**, and caption round pieces: *"shown flat — this one's worked in the round"*.
-- Use `Rnd` + magic ring as a **hint**, flagged as a guess.
-- Confidence still shows as a **jagged edge**, never as shading.
+**Resolution: let Emma declare it.** She knows. Asking beats guessing and beats captioning. See `spikes/006-round/`.
 
-This is the honest ceiling from pattern text alone. Anything more asserts information we don't have.
+**Three modes, not a "3D" checkbox** — "join up" is at least three different objects:
+
+| Mode | Meaning | Geometry |
+|---|---|---|
+| **Worked flat** (default) | rows back and forth | existing flat chart |
+| **Worked in the round** | rounds close on themselves | rows are rings, radial growth |
+| **Worked flat, then sewn** | sheet joined after | flat widths, a seam not a curve |
+
+**Hard invariant:** declaring roundness must not change a single stitch count. Asserted in `spikes/006-round/render3d.py`. The selector is cosmetic-only, and the UI says so ("unchanged" beside every number).
+
+**Honesty machinery, all mandatory:**
+- Flat is the default; 3D never appears uninvited.
+- Badge: *"Joined-up view is what you told us — not what we worked out"* — a **supplied** claim, visually distinct from a computed one.
+- Ask "How is this piece made?", never "render as surface of revolution?".
+- **No shading, ever.** Measured: occlusion + stitch direction get a real (if modest) 3D read with zero invented information. A gradient reads better and *is* the confident-lie failure mode. Skip it.
+
+**Measured ceiling:** the 3D view is better than flat for round pieces and is not photoreal. An independent pass still called it "stacked ellipses" at 390px. That is the honest limit of drawing from counts alone.
+
+**Two layout rules learned the hard way:** captions live in HTML, never as `<text>` in a sized-to-geometry SVG; and `min-width:0` on any grid item holding an SVG with intrinsic dimensions.
 
 ---
 
@@ -332,18 +347,26 @@ type PatternReport = {
 **T31** Grid renderer, SVG. **Validate geometry arithmetically** (`max(x+width) ≤ viewBox width`); clipped SVGs look correct to eyes and vision models.
 **T32** Confidence → solid vs **jagged** edge.
 **T33** Stitch symbols on top of grid (hybrid mode).
-**T34** Fabric texture / craft-paper palette. **No shading, no volume, no perspective** — see "The 3D question".
+**T34** Fabric texture / craft-paper palette. **No shading, no volume** — see "The 3D question".
 **T35** "Shown flat — worked in the round" caption for `Rnd` sections.
 **T36** **Phone-width legibility pass.** May force zoom/pan or symbol-only.
 
+### Phase 5b — Joined-up (user-declared 3D)
+**T37** Three-way "How is this piece made?" selector: flat / in the round / flat then sewn. Default flat.
+**T38** Ring renderer: rows as ellipses, radial growth, occlusion + stitch-direction ticks. **No gradient.**
+**T39** Seamed renderer: rectangular grid with dashed same-seam edges.
+**T40** Supplied-claim badge — hollow marker, "what you told us, not what we worked out".
+**T41** **Assert count invariance across all three modes** (test, not a comment).
+**T42** Captions in HTML, never `<text>` in a sized-to-geometry SVG.
+
 ### Phase 6 — Mobile web app
-**T37** Single-column layout, paste box auto-focused, 16px+.
-**T38** Counts table, sticky labels, tap targets, trust markers.
-**T39** Render tab with zoom.
-**T40** Dialect banner: states the read, one-tap flip, sticky override.
-**T41** Live re-verify, debounced.
-**T42** Tap diagnostic → highlight source line.
-**T43** PWA shell.
+**T43** Single-column layout, paste box auto-focused, 16px+.
+**T44** Counts table, sticky labels, tap targets, trust markers.
+**T45** Render tab with zoom.
+**T46** Dialect banner: states the read, one-tap flip, sticky override.
+**T47** Live re-verify, debounced.
+**T48** Tap diagnostic → highlight source line.
+**T49** PWA shell.
 
 ---
 

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StitchCheck — joined-up selector</title>
+<style>
+  :root{
+    --paper:#FBF8F1; --sunk:#F3EEE2; --ink:#2B2620; --soft:#6B6255;
+    --rule:#D8CFBC; --yarn:#8C3A2B; --good:#3E6B4A; --warn:#8E6110;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:18px;line-height:1.6}
+  .wrap{max-width:34rem;margin:0 auto;padding:1.4rem 1.15rem 4rem}
+  h1{font-size:1.55rem;margin:0 0 .3rem;font-weight:600;letter-spacing:-.01em}
+  .sub{margin:0 0 1.5rem;color:var(--soft);font-size:1rem}
+
+  fieldset{border:0;padding:0;margin:0 0 1.6rem}
+  legend{font-family:system-ui,sans-serif;font-size:.95rem;font-weight:700;
+    padding:0 0 .55rem;letter-spacing:.01em}
+  .hint{font-family:system-ui,sans-serif;font-size:.88rem;color:var(--soft);
+    margin:0 0 .9rem;line-height:1.45}
+
+  .opt{display:flex;align-items:flex-start;gap:.85rem;padding:1rem;
+    border:2px solid var(--rule);border-radius:12px;margin-bottom:.6rem;
+    cursor:pointer;background:#fff;min-height:72px}
+  .opt:has(input:checked){border-color:var(--yarn);background:#FFFBF7}
+  .opt input{appearance:none;width:26px;height:26px;border:2px solid var(--rule);
+    border-radius:50%;margin:.2rem 0 0;flex:0 0 auto;position:relative;cursor:pointer}
+  .opt input:checked{border-color:var(--yarn);border-width:8px}
+  .opt input:focus-visible{outline:3px solid var(--yarn);outline-offset:3px}
+  .opt .txt{flex:1}
+  .opt .t{font-family:system-ui,sans-serif;font-weight:700;font-size:1rem;display:block;
+    margin-bottom:.15rem}
+  .opt .d{font-family:system-ui,sans-serif;font-size:.88rem;color:var(--soft);line-height:1.4}
+
+  .figs{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.4rem 0 .4rem;
+    grid-auto-rows:1fr}
+  .fig{background:var(--sunk);border-radius:12px;padding:.7rem;text-align:center;
+    min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-start}
+  /* The SVGs carry their own intrinsic pixel width (up to ~390px), which
+     blows out a 1fr grid track and silently collapses to one column.
+     min-width:0 on the grid item plus an explicit max-width is the fix. */
+  .fig svg,.fig img{display:block;margin:0 auto;width:100%;max-width:100%;height:auto}
+  .fig .cap{font-family:system-ui,sans-serif;font-size:.82rem;color:var(--soft);
+    margin:.45rem 0 0;line-height:1.35}
+  .fig.on{background:#EFE7D6}
+  .fig.on .cap{color:var(--ink)}
+
+  .badge{display:inline-flex;align-items:center;gap:.4rem;
+    font-family:system-ui,sans-serif;font-size:.85rem;color:var(--yarn);
+    background:#FBF1ED;border-radius:7px;padding:.4rem .65rem;margin-top:.8rem}
+  .badge svg{flex:0 0 auto}
+
+  .counts{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
+    font-family:system-ui,sans-serif;margin-top:.4rem}
+  .counts td{padding:.5rem .3rem;border-bottom:1px solid #E8E1D2;font-size:.95rem}
+  .counts td.n{text-align:right;font-weight:700;font-size:1.1rem}
+  .counts .same{color:var(--good);font-weight:600;font-size:.9rem}
+
+  .note{font-family:system-ui,sans-serif;font-size:.86rem;color:var(--soft);
+    margin-top:.9rem;line-height:1.45;border-left:3px solid var(--rule);padding-left:.8rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Beard</h1>
+  <p class="sub">15 rounds, magic ring &middot; 40 stitches at the widest</p>
+
+  <fieldset>
+    <legend>How is this piece made?</legend>
+    <p class="hint">It changes the picture, never the stitch counts.</p>
+
+    <label class="opt"><input type="radio" name="shape" value="flat" checked>
+      <span class="txt"><span class="t">Worked flat</span>
+      <span class="d">Rows back and forth, then joined at the end</span></span></label>
+
+    <label class="opt"><input type="radio" name="shape" value="tube">
+      <span class="txt"><span class="t">Worked in the round</span>
+      <span class="d">Every round joins back on itself &mdash; a tube or a dome</span></span></label>
+
+    <label class="opt"><input type="radio" name="shape" value="seamed">
+      <span class="txt"><span class="t">Worked flat, then sewn up</span>
+      <span class="d">Made as a flat piece, with a seam where it's joined</span></span></label>
+  </fieldset>
+
+  <div class="figs">
+    <div class="fig" id="figFlat">
+      <img src="beard-flat.svg" alt="Beard shown flat: a widening grid of stitches">
+      <p class="cap">Drawn flat</p>
+    </div>
+    <div class="fig" id="fig3d">
+      <img src="beard-tube.svg" alt="Beard shown in three dimensions: stacked rings widening into a dome">
+      <p class="cap">Drawn joined up</p>
+    </div>
+  </div>
+
+  <div class="badge">
+    <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true">
+      <rect x="1" y="1" width="11" height="11" rx="2" fill="none" stroke="#8C3A2B" stroke-width="1.6"/>
+    </svg>
+    Joined-up view is what you told us &mdash; not what we worked out
+  </div>
+
+  <p class="note">The pattern doesn't say whether this is flat or round, so we don't guess. Pick one and the picture follows. The counts stay the same either way.</p>
+
+  <table class="counts">
+    <tr><td>Round 1</td><td class="n">6</td><td class="same">unchanged</td></tr>
+    <tr><td>Round 2</td><td class="n">8</td><td class="same">unchanged</td></tr>
+    <tr><td>Round 7</td><td class="n">34</td><td class="same">unchanged</td></tr>
+    <tr><td>Round 9</td><td class="n">40</td><td class="same">unchanged</td></tr>
+    <tr><td>Rounds 10&ndash;15</td><td class="n">40</td><td class="same">unchanged</td></tr>
+  </table>
+</div>
+
+<script>
+  // Sample behaviour only: swaps which figure is emphasised.
+  const figs = { flat: document.getElementById('figFlat'), tube: document.getElementById('fig3d'), seamed: document.getElementById('fig3d') };
+  document.querySelectorAll('input[name=shape]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.querySelectorAll('.fig').forEach(f => f.classList.remove('on'));
+      (figs[r.value] || figs.flat).classList.add('on');
+    });
+  });
+  document.getElementById('figFlat').classList.add('on');
+</script>
+</body>
+</html>
