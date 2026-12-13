@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StitchCheck — variant B: big numbers</title>
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --surface:#F4F6F8;
+    --ink:#14181D;
+    --ink-soft:#5A6470;
+    --line:#DFE4EA;
+    --accent:#1F5E4E;
+    --accent-weak:#E2EFEA;
+    --amber:#8A5A00;
+    --amber-weak:#FBEED2;
+    --red:#A3231C;
+    --red-weak:#FBEAE8;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:18px;line-height:1.5;padding-bottom:3rem;
+  }
+  .wrap{max-width:32rem;margin:0 auto;padding:0 1.1rem}
+
+  header{padding:1.6rem 0 .4rem}
+  h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.02em}
+
+  .paste{margin-top:1.2rem}
+  textarea{
+    width:100%;min-height:6rem;
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:17px;line-height:1.5;padding:.85rem;
+    border:2px solid var(--line);border-radius:12px;
+    background:var(--bg);color:var(--ink);resize:vertical;
+  }
+  textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+
+  .go{
+    width:100%;min-height:60px;margin-top:.9rem;
+    font-family:inherit;font-size:1.2rem;font-weight:700;
+    color:#fff;background:var(--accent);border:0;border-radius:12px;cursor:pointer;
+  }
+  .go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+  /* the number strip — the whole point of this variant */
+  .hero{
+    margin-top:2rem;padding:1.6rem 1.2rem;border-radius:16px;
+    background:var(--accent-weak);text-align:center;
+  }
+  .hero .label{font-size:.9rem;font-weight:600;color:var(--accent);letter-spacing:.02em}
+  .hero .big{
+    font-size:5.5rem;line-height:1;font-weight:800;
+    font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:.2rem 0 .1rem;
+  }
+  .hero .what{font-size:1.05rem;color:var(--ink-soft)}
+
+  .strip{margin-top:1.6rem}
+  .strip h2{font-size:.95rem;font-weight:700;color:var(--ink-soft);margin:0 0 .6rem;letter-spacing:.01em}
+
+  .row{
+    display:flex;align-items:center;gap:1rem;
+    padding:1rem .25rem;border-bottom:1px solid var(--line);
+  }
+  .row .rlabel{
+    font-size:.95rem;font-weight:600;color:var(--ink-soft);
+    min-width:4.6rem;font-variant-numeric:tabular-nums;
+  }
+  .row .rnum{
+    font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;
+    letter-spacing:-.02em;min-width:3.6rem;text-align:right;
+  }
+  .row .rnote{font-size:.88rem;font-weight:600;margin-left:auto;text-align:right}
+  .matches{color:var(--accent)}
+  .worked{color:var(--ink-soft)}
+  .unsure{color:var(--amber)}
+  .row.is-unsure{background:var(--amber-weak);border-radius:8px;padding-left:.75rem;padding-right:.75rem;margin:0 -.5rem}
+
+  .errorbox{
+    margin-top:1.8rem;padding:1.1rem 1.2rem;border-radius:12px;
+    background:var(--red-weak);border:2px solid var(--red);
+  }
+  .errorbox h3{margin:0 0 .35rem;font-size:1.05rem;color:var(--red);font-weight:700}
+  .errorbox p{margin:0;font-size:1rem}
+
+  .shape{margin-top:1.8rem}
+  .shape svg{display:block;margin:0 auto;max-width:100%;height:auto}
+
+  footer{margin-top:2rem;font-size:.85rem;color:var(--ink-soft);padding-top:1rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>StitchCheck</h1>
+  </header>
+
+  <div class="paste">
+    <textarea id="p" spellcheck="false">Row 1: In MC, ch 8, starting in 2nd ch from hook, sc in each ch (7 sts), ch 1, turn.
+Row 2: Inc twice, sc 3, inc twice (11 sts), ch 1, turn.</textarea>
+    <button class="go" type="button">Count it</button>
+  </div>
+
+  <div class="hero">
+    <div class="label">ROW 2</div>
+    <div class="big">11</div>
+    <div class="what">stitches — matches the pattern</div>
+  </div>
+
+  <div class="strip">
+    <h2>Every row</h2>
+
+    <div class="row"><span class="rlabel">Row 1</span><span class="rnum">7</span><span class="rnote matches">Matches</span></div>
+    <div class="row"><span class="rlabel">Row 2</span><span class="rnum">11</span><span class="rnote matches">Matches</span></div>
+    <div class="row"><span class="rlabel">Row 3</span><span class="rnum">15</span><span class="rnote matches">Matches</span></div>
+    <div class="row"><span class="rlabel">Row 4</span><span class="rnum">17</span><span class="rnote matches">Matches</span></div>
+    <div class="row"><span class="rlabel">Row 5</span><span class="rnum">19</span><span class="rnote matches">Matches</span></div>
+    <div class="row"><span class="rlabel">Row 6</span><span class="rnum">19</span><span class="rnote matches">Matches</span></div>
+    <div class="row"><span class="rlabel">Row 7</span><span class="rnum">21</span><span class="rnote matches">Matches</span></div>
+    <div class="row"><span class="rlabel">8–14</span><span class="rnum">21</span><span class="rnote matches">Matches</span></div>
+    <div class="row is-unsure"><span class="rlabel">Row 15</span><span class="rnum">19</span><span class="rnote unsure">Not sure</span></div>
+    <div class="row"><span class="rlabel">Row 16</span><span class="rnum">19</span><span class="rnote worked">Worked out</span></div>
+    <div class="row"><span class="rlabel">Row 17</span><span class="rnum">17</span><span class="rnote worked">Worked out</span></div>
+  </div>
+
+  <div class="errorbox">
+    <h3>Row 15 doesn’t add up</h3>
+    <p>It says 19 stitches, but row 14 had 21 and only 19 are used. There may be a missing decrease.</p>
+  </div>
+
+  <div class="shape">
+    <svg width="280" height="200" viewBox="0 0 280 200" role="img" aria-label="Panel shape: widens from 7 to 21 stitches, holds, then narrows to 5">
+      <g fill="#DCE9E4" stroke="#1F5E4E" stroke-width="1.2">
+        <!-- width proportional: 21 sts = 200px, scale 9.5px/st -->
+        <!-- row1 7st -> 66.5px centred -->
+        <rect x="106.8" y="4" width="66.5" height="18"/>
+        <!-- row2 11 -> 104.5 -->
+        <rect x="87.8" y="24" width="104.5" height="18"/>
+        <!-- row3 15 -> 142.5 -->
+        <rect x="68.8" y="44" width="142.5" height="18"/>
+        <!-- row4 17 -> 161.5 -->
+        <rect x="59.3" y="64" width="161.5" height="18"/>
+        <!-- row5 19 -> 180.5 -->
+        <rect x="49.8" y="84" width="180.5" height="18"/>
+        <!-- row6 19 -->
+        <rect x="49.8" y="104" width="180.5" height="18"/>
+        <!-- row7 21 -> 199.5 -->
+        <rect x="40.3" y="124" width="199.5" height="18"/>
+      </g>
+      <g fill="#DCE9E4" stroke="#1F5E4E" stroke-width="1.2">
+        <rect x="40.3" y="144" width="199.5" height="18"/>
+      </g>
+      <!-- the uncertain block, dashed -->
+      <g fill="#FBEED2" stroke="#8A5A00" stroke-width="1.2" stroke-dasharray="4 3">
+        <rect x="49.8" y="164" width="180.5" height="14"/>
+      </g>
+      <text x="140" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5A6470">rows 15+ — not sure</text>
+    </svg>
+  </div>
+
+  <footer>Nothing leaves your device.</footer>
+
+</div>
+</body>
+</html>

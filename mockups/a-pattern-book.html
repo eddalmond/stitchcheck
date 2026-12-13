@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StitchCheck — variant A: the pattern book</title>
+<style>
+  :root{
+    --paper:#FBF8F1;
+    --paper-2:#F3EEE2;
+    --ink:#2B2620;
+    --ink-soft:#6B6255;
+    --rule:#D8CFBC;
+    --rule-soft:#E8E1D2;
+    --yarn:#8C3A2B;
+    --yarn-soft:#B9705F;
+    --good:#3E6B4A;
+    --warn:#8E6110;
+    --bad:#8C3A2B;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:18px;
+    line-height:1.6;
+    padding:0 0 4rem;
+  }
+  .wrap{max-width:34rem;margin:0 auto;padding:0 1.15rem}
+
+  header{padding:1.5rem 0 1rem;border-bottom:1px solid var(--rule)}
+  h1{
+    font-size:1.7rem;line-height:1.15;margin:0 0 .35rem;
+    font-weight:600;letter-spacing:-.01em;
+  }
+  .sub{margin:0;color:var(--ink-soft);font-size:1rem}
+
+  .field{margin-top:1.4rem}
+  label{
+    display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:.95rem;font-weight:600;letter-spacing:.01em;
+    margin-bottom:.5rem;color:var(--ink);
+  }
+  textarea{
+    width:100%;min-height:9.5rem;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:17px;line-height:1.55;
+    padding:.9rem 1rem;
+    background:#fff;
+    color:var(--ink);
+    border:1.5px solid var(--rule);
+    border-radius:10px;
+    resize:vertical;
+  }
+  textarea:focus{outline:3px solid var(--yarn-soft);outline-offset:2px;border-color:var(--yarn)}
+
+  .dialect{
+    display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;
+    margin-top:.9rem;padding:.8rem 1rem;
+    background:var(--paper-2);border-radius:10px;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:.95rem;
+  }
+  .dialect strong{font-weight:600}
+  .dialect .found{color:var(--ink-soft)}
+  .flip{
+    margin-left:auto;min-height:44px;padding:.5rem 1rem;
+    font-family:inherit;font-size:.95rem;font-weight:600;
+    background:transparent;color:var(--yarn);
+    border:1.5px solid var(--yarn-soft);border-radius:8px;cursor:pointer;
+  }
+
+  .go{
+    display:block;width:100%;margin-top:1.4rem;
+    min-height:58px;padding:1rem;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:1.15rem;font-weight:600;
+    color:#fff;background:var(--yarn);
+    border:0;border-radius:10px;cursor:pointer;
+  }
+  .go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+  .verdict{
+    margin-top:2rem;padding:1.1rem 1.2rem;
+    background:var(--paper-2);border-radius:10px;
+    border-left:4px solid var(--good);
+  }
+  .verdict h2{margin:0 0 .3rem;font-size:1.2rem;font-weight:600}
+  .verdict p{margin:0;color:var(--ink-soft);font-size:.98rem}
+
+  h3.section{
+    margin:2rem 0 .75rem;font-size:1.15rem;font-weight:600;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+
+  /* counts table */
+  .counts{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .counts caption{
+    text-align:left;font-family:system-ui,sans-serif;font-size:.88rem;
+    color:var(--ink-soft);padding-bottom:.5rem;
+  }
+  .counts th,.counts td{
+    padding:.65rem .3rem;border-bottom:1px solid var(--rule-soft);
+    text-align:left;vertical-align:baseline;
+  }
+  .counts thead th{
+    font-family:system-ui,sans-serif;font-size:.8rem;font-weight:600;
+    letter-spacing:.02em;color:var(--ink-soft);
+    border-bottom:1.5px solid var(--rule);
+  }
+  .counts td.row{font-family:system-ui,sans-serif;font-size:.95rem;color:var(--ink-soft);width:5.2rem}
+  .counts td.num{text-align:right;font-size:1.25rem;font-weight:600;width:4.4rem}
+  .counts td.note{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--ink-soft)}
+  .tag{
+    display:inline-block;padding:.12rem .45rem;border-radius:4px;
+    font-size:.78rem;font-weight:600;letter-spacing:.01em;
+  }
+  .tag.matches{background:#E4EDE5;color:var(--good)}
+  .tag.worked{background:#EAE5D8;color:var(--ink-soft)}
+  .tag.unsure{background:#F3E4CC;color:var(--warn)}
+  tr.unsure td.num{color:var(--warn)}
+  tr.group td{background:var(--paper-2);font-family:system-ui,sans-serif;font-size:.85rem;color:var(--ink-soft);font-weight:600}
+
+  /* render */
+  .render{
+    margin-top:1rem;padding:1.2rem 0;
+    background:repeating-linear-gradient(0deg,transparent,transparent 23px,var(--rule-soft) 23px,var(--rule-soft) 24px);
+    border:1px solid var(--rule);border-radius:10px;
+    overflow-x:auto;
+  }
+  .render svg{display:block;margin:0 auto}
+  .caption{margin:.7rem 0 0;font-family:system-ui,sans-serif;font-size:.85rem;color:var(--ink-soft);text-align:center}
+
+  /* error */
+  .err{border-left:4px solid var(--bad);background:#F8EDEA;padding:.9rem 1.1rem;border-radius:8px;margin-top:1.6rem}
+  .err p{margin:0;font-family:system-ui,sans-serif;font-size:.96rem}
+  .err strong{display:block;margin-bottom:.25rem}
+
+  footer{
+    margin-top:2.5rem;padding-top:1.2rem;border-top:1px solid var(--rule);
+    font-family:system-ui,sans-serif;font-size:.85rem;color:var(--ink-soft);
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .verdict,.err{animation:in .25s ease-out}
+    @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Check a crochet pattern</h1>
+    <p class="sub">Paste it in. Get a stitch count for every row.</p>
+  </header>
+
+  <div class="field">
+    <label for="p">Your pattern</label>
+    <textarea id="p" spellcheck="false">Panels (make 2):
+Row 1: In MC, ch 8, starting in 2nd ch from hook, sc in each ch (7 sts), ch 1, turn.
+Row 2: Inc twice, sc 3, inc twice (11 sts), ch 1, turn.
+Row 3: Inc twice, sc 7, inc twice (15 sts), ch 1, turn.</textarea>
+
+    <div class="dialect">
+      <span>Reading as <strong>US terms</strong></span>
+      <span class="found">found “sc”</span>
+      <button class="flip" type="button">It's UK</button>
+    </div>
+  </div>
+
+  <button class="go" type="button">Check my pattern</button>
+
+  <div class="verdict">
+    <h2>All 21 rows add up.</h2>
+    <p>Counts below are from the pattern itself where it printed them.</p>
+  </div>
+
+  <h3 class="section">Stitch counts</h3>
+  <table class="counts">
+    <caption>Panels — 21 rows</caption>
+    <thead>
+      <tr><th scope="col">Row</th><th scope="col" style="text-align:right">Stitches</th><th scope="col">Check</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="row">1</td><td class="num">7</td><td class="note"><span class="tag matches">Matches</span></td></tr>
+      <tr><td class="row">2</td><td class="num">11</td><td class="note"><span class="tag matches">Matches</span></td></tr>
+      <tr><td class="row">3</td><td class="num">15</td><td class="note"><span class="tag matches">Matches</span></td></tr>
+      <tr><td class="row">4</td><td class="num">17</td><td class="note"><span class="tag matches">Matches</span></td></tr>
+      <tr><td class="row">5</td><td class="num">19</td><td class="note"><span class="tag matches">Matches</span></td></tr>
+      <tr><td class="row">6</td><td class="num">19</td><td class="note"><span class="tag matches">Matches</span></td></tr>
+      <tr><td class="row">7</td><td class="num">21</td><td class="note"><span class="tag matches">Matches</span></td></tr>
+      <tr class="group"><td colspan="3">Rows 8–14 all the same</td></tr>
+      <tr><td class="row">8–14</td><td class="num">21</td><td class="note"><span class="tag matches">Matches</span></td></tr>
+      <tr class="unsure"><td class="row">15</td><td class="num">19</td><td class="note"><span class="tag unsure">Not sure</span></td></tr>
+      <tr><td class="row">16</td><td class="num">19</td><td class="note"><span class="tag worked">Worked out</span></td></tr>
+      <tr><td class="row">17</td><td class="num">17</td><td class="note"><span class="tag worked">Worked out</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="section">What it looks like</h3>
+  <div class="render">
+    <svg width="100%" height="252" viewBox="24 0 264 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Shape of the panel: narrow at row 1, widening to twenty-one stitches by row 7, then narrowing again to row 21">
+      <!-- grid cells, 21 max width. Each cell 12x12 -->
+      <g fill="none" stroke="#8C7A62" stroke-width="1">
+        <!-- rows 1-7 widening: centered -->
+      </g>
+      <g fill="#E8DFCB" stroke="#8C7A62" stroke-width="1">
+        <!-- row 1: 7 -->
+        <rect x="84" y="0" width="12" height="12"/><rect x="96" y="0" width="12" height="12"/><rect x="108" y="0" width="12" height="12"/><rect x="120" y="0" width="12" height="12"/><rect x="132" y="0" width="12" height="12"/><rect x="144" y="0" width="12" height="12"/><rect x="156" y="0" width="12" height="12"/>
+        <!-- row 2: 11 -->
+        <rect x="72" y="12" width="12" height="12"/><rect x="84" y="12" width="12" height="12"/><rect x="96" y="12" width="12" height="12"/><rect x="108" y="12" width="12" height="12"/><rect x="120" y="12" width="12" height="12"/><rect x="132" y="12" width="12" height="12"/><rect x="144" y="12" width="12" height="12"/><rect x="156" y="12" width="12" height="12"/><rect x="168" y="12" width="12" height="12"/><rect x="180" y="12" width="12" height="12"/><rect x="192" y="12" width="12" height="12"/>
+        <!-- row 3: 15 -->
+        <rect x="60" y="24" width="12" height="12"/><rect x="72" y="24" width="12" height="12"/><rect x="84" y="24" width="12" height="12"/><rect x="96" y="24" width="12" height="12"/><rect x="108" y="24" width="12" height="12"/><rect x="120" y="24" width="12" height="12"/><rect x="132" y="24" width="12" height="12"/><rect x="144" y="24" width="12" height="12"/><rect x="156" y="24" width="12" height="12"/><rect x="168" y="24" width="12" height="12"/><rect x="180" y="24" width="12" height="12"/><rect x="192" y="24" width="12" height="12"/><rect x="204" y="24" width="12" height="12"/><rect x="216" y="24" width="12" height="12"/><rect x="228" y="24" width="12" height="12"/>
+        <!-- row 4: 17 -->
+        <rect x="48" y="36" width="12" height="12"/><rect x="60" y="36" width="12" height="12"/><rect x="72" y="36" width="12" height="12"/><rect x="84" y="36" width="12" height="12"/><rect x="96" y="36" width="12" height="12"/><rect x="108" y="36" width="12" height="12"/><rect x="120" y="36" width="12" height="12"/><rect x="132" y="36" width="12" height="12"/><rect x="144" y="36" width="12" height="12"/><rect x="156" y="36" width="12" height="12"/><rect x="168" y="36" width="12" height="12"/><rect x="180" y="36" width="12" height="12"/><rect x="192" y="36" width="12" height="12"/><rect x="204" y="36" width="12" height="12"/><rect x="216" y="36" width="12" height="12"/><rect x="228" y="36" width="12" height="12"/><rect x="240" y="36" width="12" height="12"/>
+        <!-- row 5: 19 -->
+        <rect x="36" y="48" width="12" height="12"/><rect x="48" y="48" width="12" height="12"/><rect x="60" y="48" width="12" height="12"/><rect x="72" y="48" width="12" height="12"/><rect x="84" y="48" width="12" height="12"/><rect x="96" y="48" width="12" height="12"/><rect x="108" y="48" width="12" height="12"/><rect x="120" y="48" width="12" height="12"/><rect x="132" y="48" width="12" height="12"/><rect x="144" y="48" width="12" height="12"/><rect x="156" y="48" width="12" height="12"/><rect x="168" y="48" width="12" height="12"/><rect x="180" y="48" width="12" height="12"/><rect x="192" y="48" width="12" height="12"/><rect x="204" y="48" width="12" height="12"/><rect x="216" y="48" width="12" height="12"/><rect x="228" y="48" width="12" height="12"/><rect x="240" y="48" width="12" height="12"/><rect x="252" y="48" width="12" height="12"/>
+        <!-- row 6+7: 21, plateaus -->
+        <rect x="30" y="60" width="12" height="12"/><rect x="42" y="60" width="12" height="12"/><rect x="54" y="60" width="12" height="12"/><rect x="66" y="60" width="12" height="12"/><rect x="78" y="60" width="12" height="12"/><rect x="90" y="60" width="12" height="12"/><rect x="102" y="60" width="12" height="12"/><rect x="114" y="60" width="12" height="12"/><rect x="126" y="60" width="12" height="12"/><rect x="138" y="60" width="12" height="12"/><rect x="150" y="60" width="12" height="12"/><rect x="162" y="60" width="12" height="12"/><rect x="174" y="60" width="12" height="12"/><rect x="186" y="60" width="12" height="12"/><rect x="198" y="60" width="12" height="12"/><rect x="210" y="60" width="12" height="12"/><rect x="222" y="60" width="12" height="12"/><rect x="234" y="60" width="12" height="12"/><rect x="246" y="60" width="12" height="12"/><rect x="258" y="60" width="12" height="12"/><rect x="270" y="60" width="12" height="12"/>
+        <rect x="30" y="72" width="12" height="12"/><rect x="42" y="72" width="12" height="12"/><rect x="54" y="72" width="12" height="12"/><rect x="66" y="72" width="12" height="12"/><rect x="78" y="72" width="12" height="12"/><rect x="90" y="72" width="12" height="12"/><rect x="102" y="72" width="12" height="12"/><rect x="114" y="72" width="12" height="12"/><rect x="126" y="72" width="12" height="12"/><rect x="138" y="72" width="12" height="12"/><rect x="150" y="72" width="12" height="12"/><rect x="162" y="72" width="12" height="12"/><rect x="174" y="72" width="12" height="12"/><rect x="186" y="72" width="12" height="12"/><rect x="198" y="72" width="12" height="12"/><rect x="210" y="72" width="12" height="12"/><rect x="222" y="72" width="12" height="12"/><rect x="234" y="72" width="12" height="12"/><rect x="246" y="72" width="12" height="12"/><rect x="258" y="72" width="12" height="12"/><rect x="270" y="72" width="12" height="12"/>
+        <!-- rows 8-14 compressed block -->
+        <rect x="30" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="42" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="54" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="66" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="78" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="90" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="102" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="114" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="126" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="138" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="150" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="162" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="174" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="186" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="198" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="210" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="222" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="234" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="246" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="258" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <rect x="270" y="84" width="12" height="42" fill="#E8DFCB"/>
+        <!-- narrowing rows 15+: 19,19,17,15,11,7,5 -->
+        <rect x="36" y="126" width="12" height="12"/><rect x="48" y="126" width="12" height="12"/><rect x="60" y="126" width="12" height="12"/><rect x="72" y="126" width="12" height="12"/><rect x="84" y="126" width="12" height="12"/><rect x="96" y="126" width="12" height="12"/><rect x="108" y="126" width="12" height="12"/><rect x="120" y="126" width="12" height="12"/><rect x="132" y="126" width="12" height="12"/><rect x="144" y="126" width="12" height="12"/><rect x="156" y="126" width="12" height="12"/><rect x="168" y="126" width="12" height="12"/><rect x="180" y="126" width="12" height="12"/><rect x="192" y="126" width="12" height="12"/><rect x="204" y="126" width="12" height="12"/><rect x="216" y="126" width="12" height="12"/><rect x="228" y="126" width="12" height="12"/><rect x="240" y="126" width="12" height="12"/><rect x="252" y="126" width="12" height="12"/>
+        <rect x="36" y="138" width="12" height="12"/><rect x="48" y="138" width="12" height="12"/><rect x="60" y="138" width="12" height="12"/><rect x="72" y="138" width="12" height="12"/><rect x="84" y="138" width="12" height="12"/><rect x="96" y="138" width="12" height="12"/><rect x="108" y="138" width="12" height="12"/><rect x="120" y="138" width="12" height="12"/><rect x="132" y="138" width="12" height="12"/><rect x="144" y="138" width="12" height="12"/><rect x="156" y="138" width="12" height="12"/><rect x="168" y="138" width="12" height="12"/><rect x="180" y="138" width="12" height="12"/><rect x="192" y="138" width="12" height="12"/><rect x="204" y="138" width="12" height="12"/><rect x="216" y="138" width="12" height="12"/><rect x="228" y="138" width="12" height="12"/><rect x="240" y="138" width="12" height="12"/><rect x="252" y="138" width="12" height="12"/>
+      </g>
+      <!-- jagged edge on row 15 (index 0 of doubtful block) to signal uncertainty -->
+      <g fill="none" stroke="#8E6110" stroke-width="2" stroke-linejoin="round">
+        <path d="M36 126 l4 -3 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 3"/>
+        <path d="M36 138 l4 -3 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 3"/>
+      </g>
+    </svg>
+    <p class="caption">Widens to 21 stitches, holds, then closes to 5. The orange edge is row 15 — we weren't sure about that one.</p>
+  </div>
+
+  <div class="err">
+    <p><strong>Row 15 doesn’t add up.</strong>It says 19 stitches, but row 14 had 21 and this row only has 19 available. There may be a missing decrease.</p>
+  </div>
+
+  <footer>
+    Nothing you paste leaves this phone. No account, no saving.
+  </footer>
+
+</div>
+</body>
+</html>
