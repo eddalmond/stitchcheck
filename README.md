@@ -2,7 +2,9 @@
 
 A web page that checks whether a crochet pattern you found online actually adds up — before you spend an evening on it.
 
-Paste in a pattern from Pinterest or a blog. StitchCheck tells you whether the rows reconcile, points at the one that doesn't, and shows what the fabric will look like. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
+Most free patterns never tell you how many stitches you should have on each row. StitchCheck works it out.
+
+Paste in a pattern from Pinterest or a blog and get a running stitch count for every row - the number you'd otherwise be counting by hand and writing in the margin. Where a row doesn't reconcile, it says so. Where it can't be sure, it says that too. Feed it a pattern in standard notation; it parses the stitches, checks the arithmetic row by row, and shows a visual preview.
 
 Think of it as `lean` for fibre-craft patterns — except honest about the fact that arithmetic can't tell whether the thing will fit.
 
