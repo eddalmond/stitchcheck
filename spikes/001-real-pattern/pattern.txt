@@ -1,0 +1,15 @@
+Row 1: In MC, ch 8, starting in 2nd ch from hook, sc in each ch (7 sts), ch 1, turn.
+Row 2: Inc twice, sc 3, inc twice (11 sts), ch 1, turn.
+Row 3: Inc twice, sc 7, inc twice (15 sts), ch 1, turn.
+Row 4: Inc, sc 13, inc (17 sts), ch 1, turn.
+Row 5: Inc, sc 15, inc (19 sts), ch 1, turn.
+Row 6: Sc in each st (19 sts), ch 1, turn.
+Row 7: Inc, sc 17, inc (21 sts), ch 1, turn.
+Rows 8-14: Sc in each st (21 sts), ch 1, turn.
+Row 15: Dec, sc 17, dec (19 sts), ch 1, turn.
+Row 16: Sc in each st (19 sts), ch 1, turn.
+Row 17: Dec, sc 15, dec (17 sts), ch 1, turn.
+Row 18: Dec, sc 13, dec (15 sts), ch 1, turn.
+Row 19: Dec twice, sc 7, dec twice (11 sts), ch 1, turn.
+Row 20: Dec twice, sc 3, dec twice (7 sts), ch 1, turn.
+Row 21: Dec, sc 3, dec (5 sts).
