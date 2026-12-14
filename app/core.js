@@ -450,6 +450,60 @@
     var mr = text.match(/(?:work\s+|^|\s)(\d+)\s*(?:sc|dc|hdc)\s*(?:into|in|around)\s*(?:the\s+)?(?:a\s+)?(?:mr|magic\s+(?:ring|circle)|ring)/);
     if (mr) return { produces: +mr[1], consumes: 0, understood: true, skipped: skipped };
 
+    // --- asterisk-delimited groups, normalised BEFORE the group counter runs.
+    //
+    // "* 1 INC, 1 SC, * repeat 6 times" is the third grouping style, after ()
+    // and []. It has to be converted to the bracketed form first, because the
+    // group counter below only understands brackets — doing it later (after
+    // the counter had already run) meant the row was still counted as a single
+    // pass.
+    text = text.replace(/\*\s*([^*]+?)\s*\*\s*(?:repeat\s*)?(?:(?:from\s*\*?\s*to\s*\*?\s*)?(?:around)\b)?(?:(?:repeat\s*)?(?:(\d+)\s*times?|(?:x|\*)\s*(\d+)))?/gi,
+      function (whole, inner, n1, n2) {
+        var n = n1 || n2;
+        if (!n && !/around/i.test(whole)) return whole;
+        return n ? '[' + inner + '] x ' + n
+                 : '[' + inner + '] repeat around';
+      });
+
+    // --- asterisk groups with no number: "*...* repeat around".
+    // The repeat count is whatever fills the row below, so it is resolved
+    // after the group has been counted — but the group has to be bracketed
+    // first or the counter never sees it.
+    var aroundGroup = text.match(/\[([^\[\]]+)\]\s*repeat\s+around/i);
+    if (aroundGroup && widthIn) {
+      // Resolve the repeat count by measuring ONE pass of the group with the
+      // real group counter (re-entering evaluate on "[inner] x 1"), then
+      // dividing the row below by how much one pass consumes. Re-implementing
+      // the counter here was wrong: it missed "2 hdc in next st" being an
+      // increase and reported 24 instead of 36.
+      var pass = evaluate('[' + aroundGroup[1] + '] x 1', widthIn);
+
+      // Hat crowns drop the words "in next st" as shorthand:
+      //   R4: *2 HDC in next st, HDC in next 2 sts*   (48)
+      //   R5: *2 HDC, HDC x3*                          (60)
+      // "2 HDC" on its own reads as two flat stitches, consuming 5 per pass —
+      // which does not divide 48 at all. Read as an increase (one stitch,
+      // worked twice) it consumes 4 and fills the round exactly. When the flat
+      // reading cannot consume the row below and the increase reading can,
+      // the pattern has told us which it means.
+      if (pass && pass.understood && widthIn && widthIn % pass.consumes !== 0) {
+        var elided = aroundGroup[1].replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr)\b(?!\s*(?:in|into)\s)/gi,
+          '$1 $2 in next st');
+        var altPass = evaluate('[' + elided + '] x 1', widthIn);
+        if (altPass && altPass.understood && altPass.consumes > 0
+            && widthIn % altPass.consumes === 0) {
+          pass = altPass;
+        }
+      }
+
+      if (pass && pass.understood && pass.consumes > 0 && pass.produces > 0) {
+        var agTimes = Math.max(1, Math.round(widthIn / pass.consumes));
+        return { produces: pass.produces * agTimes,
+                 consumes: pass.consumes * agTimes,
+                 understood: true, skipped: skipped };
+      }
+    }
+
     // --- "2 dc in each of the next 5 sts" / "2 sc in each of next 3 sts"
     // N stitches into each of M stitches = N*M produced, M consumed.
     //
@@ -471,10 +525,23 @@
     // than taking the first.
     var perEachRe = /\b(?:(\d+)\s*)?(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:each\s+)?(?:of\s+)?(?:the\s+)?(?:next\s+|first\s+|following\s+|last\s+)?(\d+)\s*(?:sts?|stitches)\b/gi;
     var eachConsumed = 0, eachProduced = 0;
-    text = text.replace(perEachRe, function (whole, n, op, m) {
+    // A fragment inside a repeat group belongs to the group, which is
+    // evaluated on its own and then multiplied. Stripping it here — before the
+    // group counter ever saw it — left "[1 sc in next 2 sts, inc] x 3" as
+    // "[ , inc] x 3": the pair of sc simply vanished and the round came out a
+    // third short. So only match outside brackets.
+    var perEachSplit = [];
+    var outside = text.replace(/([\(\[][^\)\]]*[\)\]])/g, function (grp) {
+      perEachSplit.push(grp);
+      return '\u0000' + (perEachSplit.length - 1) + '\u0000';
+    });
+    outside = outside.replace(perEachRe, function (whole, n, op, m) {
       eachConsumed += +m;
       eachProduced += (n ? +n : 1) * (+m);
       return ' ';
+    });
+    text = outside.replace(/\u0000(\d+)\u0000/g, function (_, i) {
+      return perEachSplit[+i];
     });
 
     // --- "2 sc in each st around" : an increase in every stitch.
@@ -634,19 +701,6 @@
     }
 
 
-    // --- asterisk-delimited groups, normalised BEFORE the group counter runs.
-    //
-    // "* 1 INC, 1 SC, * repeat 6 times" is the third grouping style, after ()
-    // and []. It has to be converted to the bracketed form first, because the
-    // group counter below only understands brackets — doing it later (after
-    // the counter had already run) meant the row was still counted as a single
-    // pass.
-    text = text.replace(/\*\s*([^*]+?)\s*\*\s*(?:repeat\s*)?(?:(\d+)\s*times?|(?:x|\*)\s*(\d+))/gi,
-      function (whole, inner, n1, n2) {
-        var n = n1 || n2;
-        return n ? '[' + inner + '] x ' + n : whole;
-      });
-
     // --- bracketed repeat groups: "(sc, inc) x6" / "(sc 2, inc) x6"
     //
     // This is the single most common construct in online patterns and the
@@ -682,6 +736,21 @@
       // computed 2 per repeat instead of 4 and under-counted whole patterns.
       inner = inner.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(?:x|\*)\s*(\d+)\b/g,
         function (_, op, n) { return (op + ' ').repeat(+n); });
+      // "1 SC in next 2 ST" inside a group means two stitches worked across
+      // two stitches — a flat pair, not one stitch. The group scanner only
+      // knew bare OPS words, so every asterisk-style group written this way
+      // ("* 1 SC in next 2 ST, INC 1 * 3 times") came out at half size.
+      inner = inner.replace(/\b(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:the\s+)?(?:next|first|each(?:\s+of)?(?:\s+the)?)\s+(\d+)\s*sts?\b/gi,
+        function (_, op, m) { return new Array(+m + 1).join(op + ' '); });
+      // "2 hdc in next st" of itself is an INCREASE — it consumes one stitch
+      // and produces two. The group scanner had no such rule and read "2 hdc"
+      // as two ordinary stitches, so a hat crown written
+      // "*2 HDC in next st, HDC in next st* repeat around" measured 3 consumed
+      // per pass instead of 2 and came out a third short.
+      inner = inner.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:the\s+)?(?:same|next)\s+(?:st|stitch)\b/g,
+        function (_, n, op) {
+          gc += OPS[op].consumes; gp += OPS[op].produces * (+n); return ' ';
+        });
       // Prefix counts inside a group: "(2 sc, inc) x 6". The postfix form
       // ("sc 2") was handled below but the prefix form — which is how most
       // designers write it — fell through to the bare scan and counted as ONE

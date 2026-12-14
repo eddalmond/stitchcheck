@@ -171,42 +171,6 @@
   "shape": "sc inc sc inc repeat times"
  },
  {
-  "label": 4,
-  "body": "2 sc, dec repeat 3 times, sl st to close. (9)",
-  "computed": 5,
-  "declared": 9,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "sc dec repeat times sl st to close"
- },
- {
-  "label": 18,
-  "body": "Working in FLO: inc, sc repeat 10 times, inc. (32)",
-  "computed": 14,
-  "declared": 32,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "working in flo inc sc repeat times inc"
- },
- {
-  "label": 19,
-  "body": "sc in each st around. (32)",
-  "computed": 14,
-  "declared": 32,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "sc in each st around"
- },
- {
-  "label": 20,
-  "body": "sc in each st around. (32)",
-  "computed": 14,
-  "declared": 32,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "sc in each st around"
- },
- {
   "label": 3,
   "body": "Ch 3( counts as a dc here and throughout), (1 dc, ch 2, sc) into the first ch-2 space, (2dc, ch 2, sc) in each ch-2 space across until just one ch-2 space is left, (2dc, ch 2) in the last ch-2 space, 1 sc on top of beginning ch-3, turn.\u2014\u201323 (24) repeats",
   "computed": 1,

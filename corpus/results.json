@@ -38,8 +38,8 @@
   "counted_lines": 44,
   "parsed": 72,
   "comparable": 63,
-  "agree": 47,
-  "disagree": 16,
+  "agree": 58,
+  "disagree": 5,
   "unchecked": 0,
   "disagree_rows": [
    {
@@ -66,21 +66,6 @@
     "row": 5,
     "computed": 2,
     "declared": 6
-   },
-   {
-    "row": 4,
-    "computed": 8,
-    "declared": 12
-   },
-   {
-    "row": 5,
-    "computed": 9,
-    "declared": 15
-   },
-   {
-    "row": 6,
-    "computed": 9,
-    "declared": 15
    }
   ]
  },
@@ -431,28 +416,13 @@
   "counted_lines": 6,
   "parsed": 22,
   "comparable": 6,
-  "agree": 2,
-  "disagree": 4,
+  "agree": 5,
+  "disagree": 1,
   "unchecked": 0,
   "disagree_rows": [
    {
-    "row": 3,
-    "computed": 24,
-    "declared": 36
-   },
-   {
-    "row": 4,
-    "computed": 24,
-    "declared": 48
-   },
-   {
-    "row": 5,
-    "computed": 24,
-    "declared": 60
-   },
-   {
     "row": 6,
-    "computed": 24,
+    "computed": 60,
     "declared": 72
    }
   ]
