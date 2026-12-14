@@ -1,0 +1,53 @@
+[
+ {
+  "file": "ami-bunny.txt",
+  "label": 5,
+  "line": 19,
+  "as_printed": "* 1 INC, 11, * repeat 2 times (26)",
+  "computed": 4,
+  "declared": 26,
+  "amendment": "* 1 INC, 11 SC, * repeat 2 times (26)",
+  "reason": "missing stitch name on '11' -> '11 SC'",
+  "after": {
+   "computed": 26,
+   "declared": 26,
+   "body": "* 1 INC, 11 SC, * repeat 2 times (26)",
+   "confidence": "matches"
+  },
+  "tried": [
+   [
+    "missing stitch name on '11' -> '11 SC'",
+    "* 1 INC, 11 SC, * repeat 2 times (26)",
+    26
+   ]
+  ]
+ },
+ {
+  "file": "ami-pumpkin-hat.txt",
+  "label": 9,
+  "line": 9,
+  "as_printed": "3 sc, inc, 6 sc, inc repeat 7 times. (64)",
+  "computed": 61,
+  "declared": 64,
+  "amendment": "3 sc, inc, 6 sc, inc repeat 7 times, 3 sc. (64)",
+  "reason": "dropped trailing segment matching the row's own head '3 sc'",
+  "after": {
+   "computed": 64,
+   "declared": 64,
+   "body": "3 sc, inc, 6 sc, inc repeat 7 times, 3 sc. (64)",
+   "confidence": "matches"
+  },
+  "tried": [
+   [
+    "dropped trailing segment 'sc' (as in a sibling row)",
+    "3 sc, inc, 6 sc, inc repeat 7 times, sc. (64)",
+    62
+   ],
+   [
+    "dropped trailing segment matching the row's own head '3 sc'",
+    "3 sc, inc, 6 sc, inc repeat 7 times, 3 sc. (64)",
+    64
+   ]
+  ]
+ }
+]

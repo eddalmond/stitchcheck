@@ -17,6 +17,9 @@ source URL in `tools/queue*.json`. Tooling:
 - `tools/run-corpus.py` — per-pattern: rows parsed, rows comparable, agreement
 - `tools/diagnose.py` — group disagreeing rows by structural shape so the
   dominant failure class is visible instead of guessing from one example
+- `tools/suggest.py` — for each root disagreement, propose the smallest edit
+  that closes the row, and verify it through the real parser in full file
+  context (writes `corpus/amendments.json`)
 
 ## The numbers
 
@@ -122,6 +125,44 @@ The fourth was `*2 HDC, HDC x4* repeat around (72)`: the elided reading needs
 the row beneath could not decide. The declared count now arbitrates — it is
 only used to choose between two readings that both divide, never to supply the
 answer.
+
+## Suggested amendments (goals, never applied)
+
+`tools/suggest.py` turns a root disagreement into a concrete proposed edit and
+then **proves it with the parser**, so the recommendation is arithmetic rather
+than opinion:
+
+```
+$ python3 tools/suggest.py
+ami-bunny.txt line 19  (row 5)
+  as printed : * 1 INC, 11, * repeat 2 times (26)
+  computes   : 4 vs declared 26   [+22]
+  SUGGESTION : * 1 INC, 11 SC, * repeat 2 times (26)
+  why        : missing stitch name on '11' -> '11 SC'
+  verified   : parser now gives 26 (declared 26) — MATCH
+
+ami-pumpkin-hat.txt line 9  (row 9)
+  as printed : 3 sc, inc, 6 sc, inc repeat 7 times. (64)
+  computes   : 61 vs declared 64   [+3]
+  SUGGESTION : 3 sc, inc, 6 sc, inc repeat 7 times, 3 sc. (64)
+  why        : dropped trailing segment matching the row's own head '3 sc'
+  verified   : parser now gives 64 (declared 64) — MATCH
+```
+
+Both amendments were checked through the **whole file**, not the single row:
+bunny goes 3 bad rows → 0 (its two cascades resolve with it), pumpkin 1 → 0.
+A suggestion that fixes one row and breaks a row further down would be worse
+than none, so that check is part of the tool, not a manual step.
+
+The pumpkin finding sharpens the "partial repeat" entry above: the row is not
+ambiguous, it has a **dropped segment**. Rnd 7 of the same pattern is written
+`..., inc repeat 5 times, 3 sc.` and Rnd 9 lost its `, 3 sc` — with it, 7
+repeats from 56 close at exactly 64. Still an authoring error, still reported
+rather than assumed, but now it comes with the exact missing token.
+
+Nothing here is applied automatically. The parser's job stays reporting; a
+suggestion is a human's reading of the pattern, written down once and
+machine-checked so it is not guesswork.
 
 ## The lesson, written down because I got it wrong twice
 
