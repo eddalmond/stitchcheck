@@ -47,7 +47,7 @@
  {
   "label": 4,
   "body": "* 1 SC in next 2 ST, INC 1 * 3 times. (12)",
-  "computed": 9,
+  "computed": 8,
   "declared": 12,
   "state": null,
   "file": "ami-bunny",
@@ -119,7 +119,7 @@
  {
   "label": 12,
   "body": "* 1 SC in next 2 ST, DEC 1 * 3 times. (9)",
-  "computed": 6,
+  "computed": 5,
   "declared": 9,
   "state": null,
   "file": "ami-bunny",
@@ -128,7 +128,7 @@
  {
   "label": 13,
   "body": "1 SC in each ST around. (9)",
-  "computed": 6,
+  "computed": 5,
   "declared": 9,
   "state": null,
   "file": "ami-bunny",
@@ -137,7 +137,7 @@
  {
   "label": 14,
   "body": "1 SC in each ST around. (9)",
-  "computed": 6,
+  "computed": 5,
   "declared": 9,
   "state": null,
   "file": "ami-bunny",
@@ -214,24 +214,6 @@
   "state": null,
   "file": "ami-cerberus",
   "shape": "sc dec repeat times"
- },
- {
-  "label": 5,
-  "body": "ch 1, turn, dec, sc in next 6 sts, dec (8)",
-  "computed": 3,
-  "declared": 8,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "ch turn dec sc in next sts dec"
- },
- {
-  "label": 6,
-  "body": "ch 1, turn, dec, sc in next 4 sts, dec (6)",
-  "computed": 3,
-  "declared": 6,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "ch turn dec sc in next sts dec"
  },
  {
   "label": 4,
@@ -326,146 +308,29 @@
  {
   "label": 2,
   "body": "CH 2, 1 DC in each of the next 7 STs, 3 DC in next sts, 1 DC in each of the next 6 sts, 3 DC in next st, 1 DC in each of the next 15 sts, 3 DC in next sts, 1 DC in each of the next 6 sts, 3 DC in next sts, 1 DC in each of the last 7 sts. (53 sts)",
-  "computed": 17,
+  "computed": 47,
   "declared": 53,
   "state": null,
   "file": "gar-babyjacket",
   "shape": "ch dc in each of the next sts dc in next sts dc in each of t"
  },
  {
-  "label": 5,
-  "body": "CH 1, 1 sc in first 10 sts, 3 sc in next st, sc in next 12 sts, 3 sc in next st, sc in next 21 sts, 3 sc in next st, sc in next 12 sts, 3 sc in next st, sc in last 10 sts. (77 sts)",
-  "computed": 17,
-  "declared": 77,
+  "label": 4,
+  "body": "CH 2, 1 DC in first 9sts, 3 DC in next sts, DC in each of the next 10 sts, 3 DC in next st, 1 DC in each of the next 19 sts, 3 DC in next st, 1 DC in each of the next 10 sts, 3 DC in next st, 1 DC in each of the last 9 sts. (69 sts)",
+  "computed": 67,
+  "declared": 69,
   "state": null,
   "file": "gar-babyjacket",
-  "shape": "ch sc in first sts sc in next st sc in next sts sc in next s"
- },
- {
-  "label": 6,
-  "body": "Ch 2, 1 dc in each of the first 11 sts, 3 dc in next st, 1 dc in each of the next 14 sts, 3 dc in next st, 1 dc in each of the next 23 sts, 3 dc in next st, 1 dc in each of the next 14 sts, 3 dc in next st, 1 dc in each of the last 11 sts. (85 sts)",
-  "computed": 30,
-  "declared": 85,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+  "shape": "ch dc in first sts dc in next sts dc in each of the next sts"
  },
  {
   "label": 8,
   "body": "CH 2, 1 DC in each of the next 13 sts, 3 DC in next sts, 1 DC in each of the next 18 sts, 3 DC in next st, 1 DC in each of the next 27 sts, 3 DC in next sts, 1 DC in each of the next 18 sts, 3 DC in next sts, 1 DC in each of the last 13 sts. (101sts)",
-  "computed": 23,
+  "computed": 95,
   "declared": 101,
   "state": null,
   "file": "gar-babyjacket",
   "shape": "ch dc in each of the next sts dc in next sts dc in each of t"
- },
- {
-  "label": 9,
-  "body": "Ch 1, 1 sc in each of the first 14 sts, 3 sc in next st, sc in next 20 sts, 3 sc in next st, sc in next 29 sts, 3 sc in next st, sc in next 20 sts, 3 sc in next st, sc in last 14 sts. (109 sts)",
-  "computed": 17,
-  "declared": 109,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch sc in each of the first sts sc in next st sc in next sts "
- },
- {
-  "label": 2,
-  "body": "Ch 2, dc in each of the first 9 sts, 3 dc in next st, dc in each of the next 7 sts, 3 dc in next st, dc in each of the next 17 sts, 3 dc in next st, dc in each of the next 7 sts, 3 dc in next st, dc in each of the last 9 sts. (61 sts)",
-  "computed": 17,
-  "declared": 61,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
- },
- {
-  "label": 3,
-  "body": "Ch 1, sc in each of the first 10 sts, 3 sc in next st, sc in each of the next 9 sts, 3 sc in next st, sc in each of the next 19 sts, 3 sc in next st, sc in each of the next 9 sts, 3 sc in next st, sc in each of the last 10 sts. (69 sts)",
-  "computed": 17,
-  "declared": 69,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
- },
- {
-  "label": 4,
-  "body": "Ch 2, dc in each of the first 11 sts, 3 dc in next st, dc in each of the next 11 sts, 3 dc in next st, dc in each of the next 21 sts, 3 dc in next st, dc in each of the next 11 sts, 3 dc in next st, dc in each of the last 11 sts. (77 sts)",
-  "computed": 17,
-  "declared": 77,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
- },
- {
-  "label": 5,
-  "body": "Ch 1, sc in each of the first 12 sts, 3 sc in next st, sc in each of the next 13 sts, 3 sc in next st, sc in each of the next 23 sts, 3 sc in next st, sc in each of the next 13 sts, 3 sc in next st, sc in each of the last 12 sts. (85 sts)",
-  "computed": 17,
-  "declared": 85,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
- },
- {
-  "label": 6,
-  "body": "Ch 2, dc in each of the first 13 sts, 3 dc in next st, dc in each of the next 15 sts, 3 dc in next st, dc in each of the next 25 sts, 3 dc in next st, dc in each of the next 15 sts, 3 dc in next st, dc in each of the last 13 sts. (93 sts)",
-  "computed": 17,
-  "declared": 93,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
- },
- {
-  "label": 7,
-  "body": "Ch 1, sc in each of the first 14 sts, 3 sc in next st, sc in each of the next 17 sts, 3 sc in next st, sc in each of the next 27 sts, 3 sc in next st, sc in each of the next 17 sts, 3 sc in next st, sc in each of the last 14 sts. (101 sts)",
-  "computed": 17,
-  "declared": 101,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
- },
- {
-  "label": 8,
-  "body": "Ch 2, dc in each of the first 15 sts, 3 dc in next st, dc in each of the next 19 sts, 3 dc in next st, dc in each of the next 29 sts, 3 dc in next st, dc in each of the next 19 sts, 3 dc in next st, dc in each of the last 15 sts. (109 sts)",
-  "computed": 17,
-  "declared": 109,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
- },
- {
-  "label": 9,
-  "body": "Ch 1, sc in each of the first 16 sts, 3 sc in next st, sc in each of the next 21 sts, 3 sc in next st, sc in each of the next 31 sts, 3 sc in next st, sc in each of the next 21 sts, 3 sc in next st, sc in each of the last 16 sts. (117 sts)",
-  "computed": 17,
-  "declared": 117,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
- },
- {
-  "label": 10,
-  "body": "Ch 2, dc in each of the first 17 sts, 3 dc in next st, dc in each of the next 23 sts, 3 dc in next st, dc in each of the next 33 sts, 3 dc in next st, dc in each of the next 23 sts, 3 dc in next st, dc in each of the last 17 sts. (125 sts)",
-  "computed": 17,
-  "declared": 125,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
- },
- {
-  "label": 11,
-  "body": "Ch 1, sc in each of the first 18 sts, 3 sc in next st, sc in each of the next 25 sts, 3 sc in next st, sc in each of the next 35 sts, 3 sc in next st, sc in each of the next 25 sts, 3 sc in next st, sc in each of the last 18 sts. (133 sts)",
-  "computed": 17,
-  "declared": 133,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
- },
- {
-  "label": 12,
-  "body": "Ch 2, dc in each of the first 19 sts, 3 dc in next st, dc in each of the next 27 sts, 3 dc in next st, dc in each of the next 37 sts, 3 dc in next st, dc in each of the next 27 sts, 3 dc in next st, dc in each of the last 19 sts. (141 sts)",
-  "computed": 17,
-  "declared": 141,
-  "state": null,
-  "file": "gar-babyjacket",
-  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
  },
  {
   "label": 3,
