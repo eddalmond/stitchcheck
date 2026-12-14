@@ -335,49 +335,34 @@
   "counted_lines": 41,
   "parsed": 61,
   "comparable": 60,
-  "agree": 37,
-  "disagree": 23,
+  "agree": 55,
+  "disagree": 5,
   "unchecked": 1,
   "disagree_rows": [
    {
     "row": 9,
-    "computed": 91,
+    "computed": 61,
     "declared": 64
    },
    {
-    "row": 10,
-    "computed": 99,
-    "declared": 72
+    "row": 4,
+    "computed": 5,
+    "declared": 9
    },
    {
-    "row": 11,
-    "computed": 99,
-    "declared": 72
+    "row": 18,
+    "computed": 14,
+    "declared": 32
    },
    {
-    "row": 12,
-    "computed": 99,
-    "declared": 72
+    "row": 19,
+    "computed": 14,
+    "declared": 32
    },
    {
-    "row": 13,
-    "computed": 99,
-    "declared": 72
-   },
-   {
-    "row": 14,
-    "computed": 99,
-    "declared": 72
-   },
-   {
-    "row": 15,
-    "computed": 99,
-    "declared": 72
-   },
-   {
-    "row": 16,
-    "computed": 99,
-    "declared": 72
+    "row": 20,
+    "computed": 14,
+    "declared": 32
    }
   ]
  },
@@ -386,10 +371,10 @@
   "text_rows": 74,
   "counted_lines": 10,
   "parsed": 74,
-  "comparable": 5,
+  "comparable": 3,
   "agree": 0,
-  "disagree": 5,
-  "unchecked": 3,
+  "disagree": 3,
+  "unchecked": 5,
   "disagree_rows": [
    {
     "row": 3,
@@ -402,19 +387,9 @@
     "declared": 27
    },
    {
-    "row": 1,
-    "computed": 1,
-    "declared": 26
-   },
-   {
     "row": 3,
     "computed": 1,
     "declared": 32
-   },
-   {
-    "row": 1,
-    "computed": 1,
-    "declared": 29
    }
   ]
  },

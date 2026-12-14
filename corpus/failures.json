@@ -216,51 +216,6 @@
   "shape": "sc dec repeat times"
  },
  {
-  "label": 11,
-  "body": "9 sc, 1 sc, inc repeat 6 times, 9 sc. (36)",
-  "computed": 72,
-  "declared": 36,
-  "state": null,
-  "file": "ami-dachshund",
-  "shape": "sc sc inc repeat times sc"
- },
- {
-  "label": 12,
-  "body": "sc in each st around. (36)",
-  "computed": 72,
-  "declared": 36,
-  "state": null,
-  "file": "ami-dachshund",
-  "shape": "sc in each st around"
- },
- {
-  "label": 13,
-  "body": "sc in each st around. (36)",
-  "computed": 72,
-  "declared": 36,
-  "state": null,
-  "file": "ami-dachshund",
-  "shape": "sc in each st around"
- },
- {
-  "label": 14,
-  "body": "sc in each st around. (36)",
-  "computed": 72,
-  "declared": 36,
-  "state": null,
-  "file": "ami-dachshund",
-  "shape": "sc in each st around"
- },
- {
-  "label": 15,
-  "body": "sc in each st around. (36)",
-  "computed": 72,
-  "declared": 36,
-  "state": null,
-  "file": "ami-dachshund",
-  "shape": "sc in each st around"
- },
- {
   "label": 5,
   "body": "ch 1, turn, dec, sc in next 6 sts, dec (8)",
   "computed": 3,
@@ -286,51 +241,6 @@
   "state": null,
   "file": "ami-owl2",
   "shape": "single crochet in next stitch increase repeat from to times "
- },
- {
-  "label": 4,
-  "body": "sc, inc, 2 sc, inc repeat 8 times, sc. (36)",
-  "computed": 56,
-  "declared": 36,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "sc inc sc inc repeat times sc"
- },
- {
-  "label": 5,
-  "body": "sc in each st around. (36)",
-  "computed": 56,
-  "declared": 36,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "sc in each st around"
- },
- {
-  "label": 6,
-  "body": "5 sc, inc repeat around. (42)",
-  "computed": 63,
-  "declared": 42,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "sc inc repeat around"
- },
- {
-  "label": 7,
-  "body": "3 sc, inc, 6 sc, inc repeat 5 times, 3 sc. (48)",
-  "computed": 65,
-  "declared": 48,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "sc inc sc inc repeat times sc"
- },
- {
-  "label": 8,
-  "body": "5 sc, inc repeat around. (56)",
-  "computed": 77,
-  "declared": 56,
-  "state": null,
-  "file": "ami-pumpkin-hat",
-  "shape": "sc inc repeat around"
  },
  {
   "label": 9,
@@ -504,9 +414,18 @@
   "shape": "sc dec repeat around sl st to close"
  },
  {
+  "label": 4,
+  "body": "2 sc, dec repeat 3 times, sl st to close. (9)",
+  "computed": 5,
+  "declared": 9,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc dec repeat times sl st to close"
+ },
+ {
   "label": 18,
   "body": "Working in FLO: inc, sc repeat 10 times, inc. (32)",
-  "computed": 30,
+  "computed": 14,
   "declared": 32,
   "state": null,
   "file": "ami-pumpkin-hat",
@@ -515,7 +434,7 @@
  {
   "label": 19,
   "body": "sc in each st around. (32)",
-  "computed": 30,
+  "computed": 14,
   "declared": 32,
   "state": null,
   "file": "ami-pumpkin-hat",
@@ -524,7 +443,7 @@
  {
   "label": 20,
   "body": "sc in each st around. (32)",
-  "computed": 30,
+  "computed": 14,
   "declared": 32,
   "state": null,
   "file": "ami-pumpkin-hat",
@@ -549,15 +468,6 @@
   "shape": "ch counts as a dc here and throughout dc ch sc into the firs"
  },
  {
-  "label": 1,
-  "body": "Sl st to the base of the armhole, ch 2 (not counted as a st), 1 dc2tog in next ch-space and first st as shown in pic 7 above, 1 dc in next 22(24) sts, 1 dc2tog across last st and next ch-space, sl st to the first dc, turn.\u2014\u2014\u201324(26) dc",
-  "computed": 1,
-  "declared": 26,
-  "state": null,
-  "file": "gar-babycardigan",
-  "shape": "sl st to the base of the armhole ch not counted as a st dc t"
- },
- {
   "label": 3,
   "body": "Ch 3( counts as a dc here and throughout), (1 dc, ch 2, sc) into the first ch-2 space, (2dc, ch 2, sc) in each ch-2 space across until just one ch-2 space is left, (2dc, ch 2) in the last ch-2 space, 1 sc on top of beginning ch-3, turn.\u2014\u201330 (32) repeats",
   "computed": 1,
@@ -565,15 +475,6 @@
   "state": null,
   "file": "gar-babycardigan",
   "shape": "ch counts as a dc here and throughout dc ch sc into the firs"
- },
- {
-  "label": 1,
-  "body": "Sl st to the base of the armhole, ch 2( not counted as a st), 1 dc2tog in next ch-space and first st as shown in pic 10 above, 1 dc in next 25(27) sts, 1 dc2tog across last st and next ch-space, sl st to first dc, turn.\u2014\u2014\u201327(29) dc",
-  "computed": 1,
-  "declared": 29,
-  "state": null,
-  "file": "gar-babycardigan",
-  "shape": "sl st to the base of the armhole ch not counted as a st dc t"
  },
  {
   "label": 1,

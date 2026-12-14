@@ -99,6 +99,26 @@
     return text.replace(/\([^)]*\b(?:sts?|stitches)\b[^)]*\)/gi, ' ');
   }
 
+  /**
+   * Cut a row at its declared count.
+   *
+   * "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18,
+   * spacing them 7-8 stitches apart" is one line in a real pattern: the round
+   * instruction, its count, then assembly notes. Those notes contain numbers
+   * and the word "stitches", and the arithmetic was reading them as part of
+   * the row — a 72-stitch round computed as 99.
+   *
+   * Everything after the parenthesised count is commentary by construction, so
+   * the instruction is only the text before it. Trailing notes with no visible
+   * count are left alone; the filler handling covers those separately.
+   */
+  function trimAfterCount(body) {
+    var m = body.match(/\(\s*\d+\s*(?:sts?|stitches?)?\s*\)/i);
+    if (!m) return body;
+    var close = body.indexOf(m[0]) + m[0].length;
+    return body.slice(0, close);
+  }
+
   /* -------------------------------------------------------- turning chains */
 
   /**
@@ -841,6 +861,17 @@
         var wholeList = afterStrip === '';
         var before = mulMatch[1];
 
+        // "3 sc, inc, 6 sc, inc repeat 7 times" — nothing follows the phrase,
+        // but the list before it has SEVERAL comma-groups ending in "inc".
+        // That is not a scaled-up flat list: the leading "3 sc, inc" is worked
+        // once and only "6 sc, inc" repeats. Multiplying all 13 stitches by 7
+        // computed 91 for a 64-stitch round.
+        var beforeParts = before.split(/\s*,\s*/);
+        if (wholeList && beforeParts.length >= 3
+            && /^\s*(inc|invdec|dec|sc2tog|dc2tog)\b/i.test(beforeParts[beforeParts.length - 1])) {
+          wholeList = false;
+        }
+
         if (wholeList) {
           var one = counted(before);
           if (one.p > 0) {
@@ -1090,7 +1121,7 @@
         computed = comparable.length ? comparable[0] : null;
       } else {
         var prev = prevRow ? prevRow.computed : null;
-        var ev = evaluate(ln.body, prev, det);
+        var ev = evaluate(trimAfterCount(ln.body), prev, det);
         computed = ev.understood ? ev.produces : null;
       }
 
