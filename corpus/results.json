@@ -290,27 +290,11 @@
   "text_rows": 74,
   "counted_lines": 10,
   "parsed": 74,
-  "comparable": 3,
+  "comparable": 0,
   "agree": 0,
-  "disagree": 3,
-  "unchecked": 5,
-  "disagree_rows": [
-   {
-    "row": 3,
-    "computed": 1,
-    "declared": 24
-   },
-   {
-    "row": 3,
-    "computed": 1,
-    "declared": 27
-   },
-   {
-    "row": 3,
-    "computed": 1,
-    "declared": 32
-   }
-  ]
+  "disagree": 0,
+  "unchecked": 2,
+  "disagree_rows": []
  },
  {
   "label": "gar-babyhoodie",
@@ -329,29 +313,14 @@
   "counted_lines": 32,
   "parsed": 87,
   "comparable": 20,
-  "agree": 16,
-  "disagree": 4,
+  "agree": 19,
+  "disagree": 1,
   "unchecked": 22,
   "disagree_rows": [
    {
     "row": 1,
     "computed": 1,
     "declared": 45
-   },
-   {
-    "row": 2,
-    "computed": 47,
-    "declared": 53
-   },
-   {
-    "row": 4,
-    "computed": 67,
-    "declared": 69
-   },
-   {
-    "row": 8,
-    "computed": 95,
-    "declared": 101
    }
   ]
  },

@@ -45,105 +45,6 @@
   "shape": "dec sc"
  },
  {
-  "label": 4,
-  "body": "* 1 SC in next 2 ST, INC 1 * 3 times. (12)",
-  "computed": 8,
-  "declared": 12,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in next st inc times"
- },
- {
-  "label": 5,
-  "body": "* 1 SC in next 3 ST, INC 1 * 3 times. (15)",
-  "computed": 9,
-  "declared": 15,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in next st inc times"
- },
- {
-  "label": 6,
-  "body": "1 SC in each ST around. (15)",
-  "computed": 9,
-  "declared": 15,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st around"
- },
- {
-  "label": 7,
-  "body": "1 SC in each ST around. (15)",
-  "computed": 9,
-  "declared": 15,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st around"
- },
- {
-  "label": 8,
-  "body": "1 SC in each ST around. (15)",
-  "computed": 9,
-  "declared": 15,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st around"
- },
- {
-  "label": 9,
-  "body": "* 1 SC in next 3 ST, DEC 1 * 3 times. (12)",
-  "computed": 6,
-  "declared": 12,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in next st dec times"
- },
- {
-  "label": 10,
-  "body": "1 SC in each ST around. (12)",
-  "computed": 6,
-  "declared": 12,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st around"
- },
- {
-  "label": 11,
-  "body": "1 SC in each ST around. (12)",
-  "computed": 6,
-  "declared": 12,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st around"
- },
- {
-  "label": 12,
-  "body": "* 1 SC in next 2 ST, DEC 1 * 3 times. (9)",
-  "computed": 5,
-  "declared": 9,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in next st dec times"
- },
- {
-  "label": 13,
-  "body": "1 SC in each ST around. (9)",
-  "computed": 5,
-  "declared": 9,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st around"
- },
- {
-  "label": 14,
-  "body": "1 SC in each ST around. (9)",
-  "computed": 5,
-  "declared": 9,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st around"
- },
- {
   "label": 11,
   "body": "5 sc, 1 bobble, 7 sc, 1 bobble, 10 sc, 1 bobble, 7 sc, 1 bobble, 3 sc (36)",
   "computed": 5,
@@ -234,36 +135,9 @@
   "shape": "ch dc in each of the next sts dc in next sts dc in each of t"
  },
  {
-  "label": 3,
-  "body": "*2 HDC in next st, HDC in next st* repeat around (36)",
-  "computed": 24,
-  "declared": 36,
-  "state": null,
-  "file": "hat-simple-worsted",
-  "shape": "hdc in next st hdc in next st repeat around"
- },
- {
-  "label": 4,
-  "body": "*2 HDC in next st, HDC in next 2 sts* repeat around (48)",
-  "computed": 24,
-  "declared": 48,
-  "state": null,
-  "file": "hat-simple-worsted",
-  "shape": "hdc in next st hdc in next sts repeat around"
- },
- {
-  "label": 5,
-  "body": "*2 HDC, HDC x3* repeat around (60)",
-  "computed": 24,
-  "declared": 60,
-  "state": null,
-  "file": "hat-simple-worsted",
-  "shape": "hdc hdc x repeat around"
- },
- {
   "label": 6,
   "body": "*2 HDC, HDC x4* repeat around (72)",
-  "computed": 24,
+  "computed": 60,
   "declared": 72,
   "state": null,
   "file": "hat-simple-worsted",

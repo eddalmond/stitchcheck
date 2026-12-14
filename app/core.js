@@ -310,7 +310,15 @@
     // the middle. Take the LAST such parenthetical, which is the row total.
     var plainAll = [];
     var plainRe = /\((\d+)\s*(?:sts?|stitches|sc|dc|hdc|htr|tr)?\)/gi, pm;
-    while ((pm = plainRe.exec(body)) !== null) plainAll.push(+pm[1]);
+    while ((pm = plainRe.exec(body)) !== null) {
+      // "(23) repeats" / "(24) times" is counting REPEATS of a shell, not
+      // stitches. Comparing the row against it produced a confident "doesn't
+      // add up" on cardigans whose arithmetic is fine. If the parenthetical is
+      // immediately qualified by repeats/times, it is not a stitch count.
+      var after = body.slice(pm.index + pm[0].length, pm.index + pm[0].length + 16);
+      if (/^\s*(?:repeats?|times|reps?|rows?)\b/i.test(after)) continue;
+      plainAll.push(+pm[1]);
+    }
     if (plainAll.length) return { value: plainAll[plainAll.length - 1], multiSize: false, sizeCount: 1 };
 
     // Trailing bare count without parentheses: "Round 21: Dec around. 6"
@@ -781,7 +789,12 @@
     // We record the increase and leave the phrase in place for that branch,
     // which handles it explicitly.
     var pendingIncrease = 0;
-    text.replace(/\b(?:(\d+)\s*)?(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:the\s+)?(?:same|next)\s+(?:st|stitch|ch)\b/g,
+    // "3 dc in next sts" — the plural is a typo in the published pattern for
+    // "next st", and a whole cardigan mis-counted because the singular regex
+    // didn't match it and read the fragment as one stitch. Only when there is
+    // no number between "next" and "sts" ("in next 2 sts" is a different
+    // instruction and is handled by the per-each stripper further up).
+    text.replace(/\b(?:(\d+)\s*)?(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:the\s+)?(?:same|next)\s+(?:st|sts|stitch|stitches|ch)\b/g,
       function (whole, n, op) {
         var times = n ? +n : 1;
         if (times <= 1) return whole;             // plain single stitch
