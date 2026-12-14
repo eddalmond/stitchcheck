@@ -620,8 +620,14 @@
     // which is also 6 produced; the prefix count is the output either way.
     var countedRow = text.match(/^\s*(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/i);
     if (countedRow && !/\bx\s*\d|repeat|times|each|every|in\b/i.test(text)) {
-      return { produces: +countedRow[1], consumes: +countedRow[1],
-               understood: true, skipped: skipped };
+      // Only when the row is NOTHING BUT that count. "5 sc" is a flat width;
+      // "5 sc, 1 bobble, 7 sc, ..." merely starts with one, and returning 5
+      // threw away the other 33 stitches of a cerberus round.
+      var rest = text.slice(countedRow[0].length);
+      if (!/\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo|bobble|pc|popcorn)\b/.test(rest)) {
+        return { produces: +countedRow[1], consumes: +countedRow[1],
+                 understood: true, skipped: skipped };
+      }
     }
 
     // --- "Sc in each st" / "dc across" : work the whole previous row.
@@ -1040,9 +1046,26 @@
       return ' ';
     });
 
+    // --- prefix counts on a flat list: "5 sc, 1 bobble, 7 sc, 10 sc, 3 sc".
+    // The postfix form above was handled but the prefix form — which is by far
+    // the more common way to write it — fell through to the bare scan and
+    // counted as ONE stitch each. The counted-row shortcut caught the exact
+    // single-item case ("5 sc") but any comma-separated list of them collapsed
+    // to one stitch per item: a 36-stitch cerberus round computed 9.
+    // The lookahead skips "3 dc in next st" / "3 dc in the same st": those are
+    // increases (one stitch, worked three times) and are counted by the
+    // pendingIncrease path. Counting the "3 dc" here as well doubled them.
+    text = text.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr|bobble|bo|pc|popcorn)\b(?!\s*(?:in|into)\s+(?:the\s+)?(?:same|next|each|first))/g, function (_, n, op) {
+      var rec = OPS[op];
+      if (!rec) return _;
+      consumes += rec.consumes * (+n);
+      produces += rec.produces * (+n);
+      return ' ';
+    });
+
     // --- bare operators
     var bare;
-    var bareRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|ss|skip)\b/g;
+    var bareRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|ss|skip|bobble|bo|pc|popcorn)\b/g;
     while ((bare = bareRe.exec(text))) {
       var rec2 = OPS[bare[1]];
       consumes += rec2.consumes;

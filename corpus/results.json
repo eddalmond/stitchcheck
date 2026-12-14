@@ -59,12 +59,12 @@
    },
    {
     "row": 8,
-    "computed": 2,
+    "computed": 12,
     "declared": 24
    },
    {
     "row": 5,
-    "computed": 2,
+    "computed": 4,
     "declared": 6
    }
   ]
@@ -75,16 +75,10 @@
   "counted_lines": 15,
   "parsed": 20,
   "comparable": 10,
-  "agree": 9,
-  "disagree": 1,
+  "agree": 10,
+  "disagree": 0,
   "unchecked": 10,
-  "disagree_rows": [
-   {
-    "row": 11,
-    "computed": 5,
-    "declared": 36
-   }
-  ]
+  "disagree_rows": []
  },
  {
   "label": "ami-chestnut",
