@@ -1,143 +1,8 @@
 [
  {
-  "label": 4,
-  "body": "* 1 INC, 1 SC, * repeat 6 times (18 sts)",
-  "computed": 3,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "inc sc repeat times sts"
- },
- {
-  "label": 5,
-  "body": "1 SC in each stitch (18 sts)",
-  "computed": 3,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each stitch sts"
- },
- {
-  "label": 6,
-  "body": "* 1 INC, 2 SC, * repeat 6 times (24 sts)",
-  "computed": 3,
-  "declared": 24,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "inc sc repeat times sts"
- },
- {
-  "label": 7,
-  "body": "* 1 INC, 3 SC, * repeat 6 times (30 sts)",
-  "computed": 3,
-  "declared": 30,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "inc sc repeat times sts"
- },
- {
-  "label": 8,
-  "body": "1 SC in each stitch (30 sts)",
-  "computed": 3,
-  "declared": 30,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each stitch sts"
- },
- {
-  "label": 9,
-  "body": "1 SC in each stitch (30 sts)",
-  "computed": 3,
-  "declared": 30,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each stitch sts"
- },
- {
-  "label": 10,
-  "body": "1 SC in each stitch (30 sts)",
-  "computed": 3,
-  "declared": 30,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each stitch sts"
- },
- {
-  "label": 11,
-  "body": "1 SC in each stitch (30 sts)",
-  "computed": 3,
-  "declared": 30,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each stitch sts"
- },
- {
-  "label": 12,
-  "body": "* DEC, 3 SC * repeat 6 times (24 sts)",
-  "computed": 2,
-  "declared": 24,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "dec sc repeat times sts"
- },
- {
-  "label": 13,
-  "body": "1 SC in each stitch (24 sts)",
-  "computed": 2,
-  "declared": 24,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each stitch sts"
- },
- {
-  "label": 14,
-  "body": "* 1 DEC, 2 SC * repeat 6 times (18 sts)",
-  "computed": 2,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "dec sc repeat times sts"
- },
- {
-  "label": 15,
-  "body": "1 SC in each stitch (18 sts)",
-  "computed": 2,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each stitch sts"
- },
- {
-  "label": 16,
-  "body": "* 1 DEC, 1 SC * repeat 6 times (12 sts)",
-  "computed": 2,
-  "declared": 12,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "dec sc repeat times sts"
- },
- {
-  "label": 3,
-  "body": "* 1 INC, 1 SC * repeat 6 times (18 sts)",
-  "computed": 3,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "inc sc repeat times sts"
- },
- {
-  "label": 4,
-  "body": "* 1 INC, 2 SC * repeat 6 times (24 sts)",
-  "computed": 3,
-  "declared": 24,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "inc sc repeat times sts"
- },
- {
   "label": 5,
   "body": "* 1 INC, 11, * repeat 2 times (26)",
-  "computed": 2,
+  "computed": 4,
   "declared": 26,
   "state": null,
   "file": "ami-bunny",
@@ -146,7 +11,7 @@
  {
   "label": 6,
   "body": "1 SC in each st (26 sts)",
-  "computed": 2,
+  "computed": 4,
   "declared": 26,
   "state": null,
   "file": "ami-bunny",
@@ -155,7 +20,7 @@
  {
   "label": 7,
   "body": "1 SC in each st (26 sts)",
-  "computed": 2,
+  "computed": 4,
   "declared": 26,
   "state": null,
   "file": "ami-bunny",
@@ -171,51 +36,6 @@
   "shape": "dec sc twice sts"
  },
  {
-  "label": 9,
-  "body": "* 1 DEC, 2 SC * 6 times (18 sts)",
-  "computed": 12,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "dec sc times sts"
- },
- {
-  "label": 10,
-  "body": "1 SC in each st (18 sts)",
-  "computed": 12,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st sts"
- },
- {
-  "label": 11,
-  "body": "1 SC in each st (18 sts)",
-  "computed": 12,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st sts"
- },
- {
-  "label": 12,
-  "body": "1 SC in each st (18 sts)",
-  "computed": 12,
-  "declared": 18,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc in each st sts"
- },
- {
-  "label": 2,
-  "body": "* 1 SC, INC * repeat 3 times (9 sts)",
-  "computed": 3,
-  "declared": 9,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc inc repeat times sts"
- },
- {
   "label": 5,
   "body": "3 DEC, 3 SC (6)",
   "computed": 2,
@@ -223,15 +43,6 @@
   "state": null,
   "file": "ami-bunny",
   "shape": "dec sc"
- },
- {
-  "label": 5,
-  "body": "* 1 SC, DEC * repeat 4 times (8 sts)",
-  "computed": 2,
-  "declared": 8,
-  "state": null,
-  "file": "ami-bunny",
-  "shape": "sc dec repeat times sts"
  },
  {
   "label": 4,
@@ -450,375 +261,6 @@
   "shape": "sc in each st around"
  },
  {
-  "label": 9,
-  "body": "(2 sc, inc) x 6. (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc inc x"
- },
- {
-  "label": 10,
-  "body": "(3 sc, inc) x 6. (30)",
-  "computed": 18,
-  "declared": 30,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc inc x"
- },
- {
-  "label": 11,
-  "body": "(4 sc, inc) x 6. (36)",
-  "computed": 18,
-  "declared": 36,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc inc x"
- },
- {
-  "label": 12,
-  "body": "(5 sc, inc) x 6. (42)",
-  "computed": 18,
-  "declared": 42,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc inc x"
- },
- {
-  "label": 13,
-  "body": "42 sc in each round. (42)",
-  "computed": 18,
-  "declared": 42,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc in each round"
- },
- {
-  "label": 14,
-  "body": "42 sc in each round. (42)",
-  "computed": 18,
-  "declared": 42,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc in each round"
- },
- {
-  "label": 15,
-  "body": "42 sc in each round. (42)",
-  "computed": 18,
-  "declared": 42,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc in each round"
- },
- {
-  "label": 16,
-  "body": "42 sc in each round. (42)",
-  "computed": 18,
-  "declared": 42,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc in each round"
- },
- {
-  "label": 17,
-  "body": "42 sc in each round. (42)",
-  "computed": 18,
-  "declared": 42,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc in each round"
- },
- {
-  "label": 18,
-  "body": "42 sc in each round. (42)",
-  "computed": 18,
-  "declared": 42,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc in each round"
- },
- {
-  "label": 19,
-  "body": "(5 sc, dec) x 6. (36)",
-  "computed": 12,
-  "declared": 36,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc dec x"
- },
- {
-  "label": 20,
-  "body": "(4 sc, dec) x 6. (30)",
-  "computed": 12,
-  "declared": 30,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc dec x"
- },
- {
-  "label": 21,
-  "body": "(3 sc, dec) x 6. (24)",
-  "computed": 12,
-  "declared": 24,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc dec x"
- },
- {
-  "label": 22,
-  "body": "(2 sc, dec) x 6. (18)",
-  "computed": 12,
-  "declared": 18,
-  "state": null,
-  "file": "ami-kangaroo",
-  "shape": "sc dec x"
- },
- {
-  "label": 4,
-  "body": "(2 sc, inc) x 6 (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc inc x"
- },
- {
-  "label": 5,
-  "body": "(3 sc, inc) x 6 (30)",
-  "computed": 18,
-  "declared": 30,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc inc x"
- },
- {
-  "label": 6,
-  "body": "(4 sc, inc) x 6 (36)",
-  "computed": 18,
-  "declared": 36,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc inc x"
- },
- {
-  "label": 7,
-  "body": "(5 sc, inc) x 6 (42)",
-  "computed": 18,
-  "declared": 42,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc inc x"
- },
- {
-  "label": 8,
-  "body": "(6 sc, inc) x 6 (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc inc x"
- },
- {
-  "label": 9,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 10,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 11,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 12,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 13,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 14,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 15,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 16,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 17,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 18,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 19,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 20,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 21,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 22,
-  "body": "sc in each st around (48)",
-  "computed": 18,
-  "declared": 48,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 23,
-  "body": "(6 sc, dec) x 6 (42)",
-  "computed": 12,
-  "declared": 42,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc dec x"
- },
- {
-  "label": 24,
-  "body": "sc in each st around (42)",
-  "computed": 12,
-  "declared": 42,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 25,
-  "body": "(5 sc, dec) x 6 (36)",
-  "computed": 12,
-  "declared": 36,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc dec x"
- },
- {
-  "label": 26,
-  "body": "sc in each st around (36)",
-  "computed": 12,
-  "declared": 36,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 27,
-  "body": "(4 sc, dec) x 6 (30)",
-  "computed": 12,
-  "declared": 30,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc dec x"
- },
- {
-  "label": 28,
-  "body": "(3 sc, dec) x 6 (24)",
-  "computed": 12,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc dec x"
- },
- {
-  "label": 29,
-  "body": "(2 sc, dec) x 6 (18)",
-  "computed": 12,
-  "declared": 18,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc dec x"
- },
- {
-  "label": 4,
-  "body": "(2 sc, inc) x 6 (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc inc x"
- },
- {
   "label": 5,
   "body": "ch 1, turn, dec, sc in next 6 sts, dec (8)",
   "computed": 3,
@@ -835,96 +277,6 @@
   "state": null,
   "file": "ami-owl",
   "shape": "ch turn dec sc in next sts dec"
- },
- {
-  "label": 4,
-  "body": "(2 sc, inc) x 6 (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc inc x"
- },
- {
-  "label": 5,
-  "body": "sc in each st around (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 6,
-  "body": "sc in each st around (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 7,
-  "body": "sc in each st around (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 8,
-  "body": "sc in each st around (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 9,
-  "body": "sc in each st around (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 10,
-  "body": "sc in each st around (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 11,
-  "body": "sc in each st around (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 12,
-  "body": "sc in each st around (24)",
-  "computed": 18,
-  "declared": 24,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc in each st around"
- },
- {
-  "label": 13,
-  "body": "(2 sc, dec) x 6 (18)",
-  "computed": 12,
-  "declared": 18,
-  "state": null,
-  "file": "ami-owl",
-  "shape": "sc dec x"
  },
  {
   "label": 4,
@@ -954,6 +306,15 @@
   "shape": "sc in each st around"
  },
  {
+  "label": 6,
+  "body": "5 sc, inc repeat around. (42)",
+  "computed": 63,
+  "declared": 42,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc inc repeat around"
+ },
+ {
   "label": 7,
   "body": "3 sc, inc, 6 sc, inc repeat 5 times, 3 sc. (48)",
   "computed": 65,
@@ -963,6 +324,15 @@
   "shape": "sc inc sc inc repeat times sc"
  },
  {
+  "label": 8,
+  "body": "5 sc, inc repeat around. (56)",
+  "computed": 77,
+  "declared": 56,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc inc repeat around"
+ },
+ {
   "label": 9,
   "body": "3 sc, inc, 6 sc, inc repeat 7 times. (64)",
   "computed": 91,
@@ -970,6 +340,168 @@
   "state": null,
   "file": "ami-pumpkin-hat",
   "shape": "sc inc sc inc repeat times"
+ },
+ {
+  "label": 10,
+  "body": "7 sc, inc repeat around. (72)",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc inc repeat around"
+ },
+ {
+  "label": 11,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 12,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 13,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 14,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 15,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 16,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 17,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 18,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 19,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 20,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 21,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 22,
+  "body": "sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18, spacing them 7\u20138 stitches apart \u2014 the exact distance is up to your preference.",
+  "computed": 99,
+  "declared": 72,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around attach the safety eyes between rnds and"
+ },
+ {
+  "label": 23,
+  "body": "7 sc, dec repeat around. (64)",
+  "computed": 88,
+  "declared": 64,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc dec repeat around"
+ },
+ {
+  "label": 24,
+  "body": "6 sc, dec repeat around. (56)",
+  "computed": 77,
+  "declared": 56,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc dec repeat around"
+ },
+ {
+  "label": 25,
+  "body": "5 sc, dec repeat around. (48)",
+  "computed": 66,
+  "declared": 48,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc dec repeat around"
+ },
+ {
+  "label": 26,
+  "body": "4 sc, dec repeat around. (40)",
+  "computed": 55,
+  "declared": 40,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc dec repeat around"
+ },
+ {
+  "label": 27,
+  "body": "3 sc, dec repeat around, sl st to close. (32)",
+  "computed": 44,
+  "declared": 32,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc dec repeat around sl st to close"
  },
  {
   "label": 18,
@@ -1195,5 +727,41 @@
   "state": null,
   "file": "gar-babyjacket",
   "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+ },
+ {
+  "label": 3,
+  "body": "*2 HDC in next st, HDC in next st* repeat around (36)",
+  "computed": 24,
+  "declared": 36,
+  "state": null,
+  "file": "hat-simple-worsted",
+  "shape": "hdc in next st hdc in next st repeat around"
+ },
+ {
+  "label": 4,
+  "body": "*2 HDC in next st, HDC in next 2 sts* repeat around (48)",
+  "computed": 24,
+  "declared": 48,
+  "state": null,
+  "file": "hat-simple-worsted",
+  "shape": "hdc in next st hdc in next sts repeat around"
+ },
+ {
+  "label": 5,
+  "body": "*2 HDC, HDC x3* repeat around (60)",
+  "computed": 24,
+  "declared": 60,
+  "state": null,
+  "file": "hat-simple-worsted",
+  "shape": "hdc hdc x repeat around"
+ },
+ {
+  "label": 6,
+  "body": "*2 HDC, HDC x4* repeat around (72)",
+  "computed": 24,
+  "declared": 72,
+  "state": null,
+  "file": "hat-simple-worsted",
+  "shape": "hdc hdc x repeat around"
  }
 ]

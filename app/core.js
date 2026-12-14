@@ -785,121 +785,93 @@
     //   "sc inc x 6"                 - "x N" suffix
     // Handled before the per-stitch scans below, because the segment must be
     // counted once and then multiplied rather than counted in place.
-    // Split into the repeated segment and anything trailing it. The multiplier
-    // phrase sits BETWEEN them ("2 sc, inc repeat 2 times around", or
-    // "9 sc, inc 6 times, 9 sc"), so a greedy match on the whole string folds
-    // the trailing stitches into the repeated part and over-multiplies.
-    // Two distinct notations, and they bind differently:
+    // --- unbracketed multipliers, handled as one rule.
     //
-    //   "2 sc, inc repeat 2 times"  -> the WHOLE preceding list repeats.
-    //                                  "repeat" is the strong signal; there is
-    //                                  no other reading, and the total must be
-    //                                  a multiple of the segment.
-    //   "9 sc, inc 6 times, 9 sc"   -> only the IMMEDIATELY PRECEDING stitch
-    //                                  phrase repeats. The leading "9 sc" and
-    //                                  trailing "9 sc" are worked once each.
+    // There are two notations and they bind differently:
     //
-    // Treating the second as the first turned a 30-stitch round into 66
-    // because "9 sc" got multiplied 6 times along with the increase.
-    var plainRep = text.match(/^(.+?)\s*(?:,)?\s*(?:repeat\s+)?(?:x\s*(\d+)|\b(\d+)\s*times?\b)\s*(.*)$/i);
-    var segMult0 = null;
-    var strongRepeat = /repeat/i.test(text);
-    if (plainRep) {
-      segMult0 = plainRep[2] ? +plainRep[2] : +plainRep[3];
-    } else {
-      var xOnly = text.match(/^(.+?)\s+x\s*(\d+)\s*$/i);
-      if (xOnly) { plainRep = [xOnly[0], xOnly[1], xOnly[2], null, '']; segMult0 = +xOnly[2]; }
-    }
-    // Only fire when the row has exactly ONE multiplier phrase. With two or
-    // more ("Inc, sc 4, inc 3 times, sc 4, inc twice.") this regex-based
-    // reasoning picks the wrong one and silently drops the rest of the row;
-    // those rows are handled by the per-phrase expanders further down.
-    var multPhrases = (text.match(/\b\d+\s*times?\b|\b(?:x|twice)\b/g) || []).length;
-    // Weak form: bind the multiplier to the last stitch phrase only.
-    if (plainRep && !strongRepeat && segMult0 > 1 && multPhrases <= 1) {
-      var wSeg = plainRep[1];
-      // Split off the final phrase: everything up to the last comma/space-run
-      // that starts a stitch instruction.
-      var lastPhrase = wSeg.match(/([a-z0-9]+(?:\s+[a-z0-9]+)?)\s*$/i);
-      if (lastPhrase && /\b(inc|invdec|dec|sc|dc|hdc|htr|tr)\b/i.test(lastPhrase[1])) {
-        var head = wSeg.slice(0, wSeg.length - lastPhrase[0].length);
-        var hC = 0, hP = 0, pC = 0, pP = 0;
-        var hTxt = ' ' + head + ' ';
-        hTxt = hTxt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g, function (_, n, op) {
-          hC += OPS[op].consumes * (+n); hP += OPS[op].produces * (+n); return ' ';
-        });
-        var hRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, hm;
-        while ((hm = hRe.exec(hTxt)) !== null) {
-          hC += OPS[hm[1]].consumes; hP += OPS[hm[1]].produces;
-        }
-        var pTxt = ' ' + lastPhrase[1] + ' ';
-        var pRe = /\b(inc|invdec|dec|sc|dc|hdc|htr|tr|dtr|bo|sc2tog|dc2tog)\b/g, pm;
-        while ((pm = pRe.exec(pTxt)) !== null) {
-          pC += OPS[pm[1]].consumes; pP += OPS[pm[1]].produces;
-        }
-        if (pP > 0) {
-          var tail2 = plainRep[4] || '';
-          var t2C = 0, t2P = 0;
-          var t2Txt = ' ' + tail2 + ' ';
-          t2Txt = t2Txt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g, function (_, n, op) {
-            t2C += OPS[op].consumes * (+n); t2P += OPS[op].produces * (+n); return ' ';
-          });
-          var t2Re = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, tm2;
-          while ((tm2 = t2Re.exec(t2Txt)) !== null) {
-            t2C += OPS[tm2[1]].consumes; t2P += OPS[tm2[1]].produces;
+    //   "2 sc, inc repeat 2 times around"     -> the WHOLE list repeats.
+    //   "9 sc, 1 sc, inc repeat 6 times, 9 sc" -> only "1 sc, inc" repeats;
+    //                                             the 9s at each end are
+    //                                             worked once.
+    //
+    // They are told apart by what sits AFTER the multiplier phrase. Nothing
+    // after it (or only "around") means the whole list repeats. Stitches after
+    // it mean the multiplier belongs to the unit immediately before it.
+    //
+    // The repeated unit is the last comma-separated group, or the last TWO
+    // when the final one is a bare inc/dec — "inc" on its own consumes a
+    // stitch that has to come from somewhere, and in practice the unit is
+    // written as a pair ("1 sc, inc").
+    //
+    // Earlier attempts layered three overlapping handlers here that fought
+    // each other: one over-multiplied the leading stitches (30 -> 66), another
+    // dropped the trailing ones. This is a single split-and-count instead.
+    var counted = function (str) {
+      var c = 0, p = 0;
+      var s = ' ' + str + ' ';
+      s = s.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g, function (_, n, op) {
+        c += OPS[op].consumes * (+n); p += OPS[op].produces * (+n); return ' ';
+      });
+      s = s.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g, function (_, op, n) {
+        c += OPS[op].consumes * (+n); p += OPS[op].produces * (+n); return ' ';
+      });
+      var re = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, m;
+      while ((m = re.exec(s)) !== null) {
+        c += OPS[m[1]].consumes; p += OPS[m[1]].produces;
+      }
+      return { c: c, p: p };
+    };
+
+    var mulMatch = text.match(
+      /^(.+?)\s*,?\s*(?:repeat\s+)?(?:x\s*(\d+)|(?:(\d+)\s*)?times?)\s*(.*)$/i);
+    // A row with several multiplier phrases ("Inc, sc 4, inc 3 times, sc 4,
+    // inc twice") is a sequence of independent repeats, not one scaled list.
+    // This handler can only resolve the first, so leave those rows to the
+    // per-phrase expanders further down.
+    var mulCount = (text.match(/\b\d+\s*times?\b|\bx\s*\d+\b|\btwice\b/g) || []).length;
+    if (mulMatch && mulCount <= 1) {
+      var mul = mulMatch[2] ? +mulMatch[2] : (mulMatch[3] ? +mulMatch[3] : 2);
+      if (mul > 1 && !/[\(\[\*]/.test(mulMatch[1])) {
+        var after = (mulMatch[4] || '').trim();
+        // Words that carry no stitches: if nothing else remains, the
+        // multiplier covers the whole list.
+        var afterStrip = after.replace(
+          /\b(sts?|stitches?|around|each|every|of|the|next|st|to)\b/gi, '')
+          .replace(/[^a-z0-9]/gi, '');
+        var wholeList = afterStrip === '';
+        var before = mulMatch[1];
+
+        if (wholeList) {
+          var one = counted(before);
+          if (one.p > 0) {
+            return { produces: one.p * mul, consumes: one.c * mul,
+                     understood: true, skipped: skipped };
           }
-          return { produces: hP + pP * segMult0 + t2P,
-                   consumes: hC + pC * segMult0 + t2C,
-                   understood: true, skipped: skipped };
+        } else {
+          // Head + repeated unit + tail.
+          var parts = before.split(/\s*,\s*/);
+          var take = 1;
+          // "1 sc, inc" repeats as a pair — but only when there IS a head in
+          // front of it. "9 sc, inc 6 times" repeats just the inc; the 9 sc is
+          // the fixed head, and pairing them multiplied the 9 by 6.
+          if (parts.length >= 3
+              && /^\s*(inc|invdec|dec|sc2tog|dc2tog)\b/i.test(parts[parts.length - 1])
+              && /^\s*\d*\s*(sc|dc|hdc|htr|tr)\b/i.test(parts[parts.length - 2])) {
+            take = 2;
+          }
+          var unitParts = parts.slice(-take);
+          var headParts = parts.slice(0, parts.length - take);
+          var unit = counted(unitParts.join(', '));
+          var head = counted(headParts.join(', '));
+          var tail = counted(after);
+          if (unit.p > 0) {
+            return {
+              produces: head.p + unit.p * mul + tail.p,
+              consumes: head.c + unit.c * mul + tail.c,
+              understood: true, skipped: skipped
+            };
+          }
         }
-      }
-    }
-    if (plainRep && !/[\(\[\*]/.test(plainRep[1]) && segMult0 > 1
-        && (strongRepeat || multPhrases <= 1)) {
-      var segBody = plainRep[1], segMult = segMult0;
-      var sC = 0, sP = 0;
-      var segTxt = ' ' + segBody + ' ';
-      // "2 sc in next st" is an increase, not two stitches.
-      segTxt = segTxt.replace(/\b(\d+)\s*(sc|dc|hdc)\s+(?:in|into)\s+(?:the\s+)?(?:same|next)\s+(?:st|stitch)\b/g,
-        function (_, n, op) {
-          sC += OPS[op].consumes; sP += OPS[op].produces + (+n - 1); return ' ';
-        });
-      segTxt = segTxt.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g,
-        function (_, op, n) {
-          sC += OPS[op].consumes * (+n); sP += OPS[op].produces * (+n); return ' ';
-        });
-      var segRe2 = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, s2;
-      // Prefix counts ("2 sc") are the common form in the segment text; the
-      // counted pass above only strips the postfix form. Strip prefix counts
-      // here so the bare scan doesn't count "2 sc" as a single stitch.
-      segTxt = segTxt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g,
-        function (_, n, op) {
-          sC += OPS[op].consumes * (+n); sP += OPS[op].produces * (+n); return ' ';
-        });
-      segRe2.lastIndex = 0;
-      while ((s2 = segRe2.exec(segTxt)) !== null) {
-        sC += OPS[s2[1]].consumes; sP += OPS[s2[1]].produces;
-      }
-      if (sP > 0) {
-        // Any trailing "9 sc" after the repeat phrase is worked once, not
-        // multiplied — "9 sc, inc 6 times, 9 sc" has two fixed ends.
-        var trailing = text.slice((plainRep.index || 0) + plainRep[0].length);
-        var tailC = 0, tailP = 0;
-        var tailTxt = ' ' + trailing + ' ';
-        tailTxt = tailTxt.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g,
-          function (_, op, n) {
-            tailC += OPS[op].consumes * (+n); tailP += OPS[op].produces * (+n); return ' ';
-          });
-        var tailRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, t2;
-        tailTxt = tailTxt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g,
-          function (_, n, op) {
-            tailC += OPS[op].consumes * (+n); tailP += OPS[op].produces * (+n); return ' ';
-          });
-        while ((t2 = tailRe.exec(tailTxt)) !== null) {
-          tailC += OPS[t2[1]].consumes; tailP += OPS[t2[1]].produces;
-        }
-        return { produces: sP * segMult + tailP, consumes: sC * segMult + tailC,
-                 understood: true, skipped: skipped };
       }
     }
 

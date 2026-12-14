@@ -153,36 +153,10 @@
   "counted_lines": 18,
   "parsed": 21,
   "comparable": 21,
-  "agree": 16,
-  "disagree": 5,
+  "agree": 21,
+  "disagree": 0,
   "unchecked": 0,
-  "disagree_rows": [
-   {
-    "row": 11,
-    "computed": 72,
-    "declared": 36
-   },
-   {
-    "row": 12,
-    "computed": 72,
-    "declared": 36
-   },
-   {
-    "row": 13,
-    "computed": 72,
-    "declared": 36
-   },
-   {
-    "row": 14,
-    "computed": 72,
-    "declared": 36
-   },
-   {
-    "row": 15,
-    "computed": 72,
-    "declared": 36
-   }
-  ]
+  "disagree_rows": []
  },
  {
   "label": "ami-dinosaur-daily",
@@ -361,35 +335,10 @@
   "counted_lines": 41,
   "parsed": 61,
   "comparable": 60,
-  "agree": 33,
-  "disagree": 27,
+  "agree": 37,
+  "disagree": 23,
   "unchecked": 1,
   "disagree_rows": [
-   {
-    "row": 4,
-    "computed": 56,
-    "declared": 36
-   },
-   {
-    "row": 5,
-    "computed": 56,
-    "declared": 36
-   },
-   {
-    "row": 6,
-    "computed": 63,
-    "declared": 42
-   },
-   {
-    "row": 7,
-    "computed": 65,
-    "declared": 48
-   },
-   {
-    "row": 8,
-    "computed": 77,
-    "declared": 56
-   },
    {
     "row": 9,
     "computed": 91,
@@ -402,6 +351,31 @@
    },
    {
     "row": 11,
+    "computed": 99,
+    "declared": 72
+   },
+   {
+    "row": 12,
+    "computed": 99,
+    "declared": 72
+   },
+   {
+    "row": 13,
+    "computed": 99,
+    "declared": 72
+   },
+   {
+    "row": 14,
+    "computed": 99,
+    "declared": 72
+   },
+   {
+    "row": 15,
+    "computed": 99,
+    "declared": 72
+   },
+   {
+    "row": 16,
     "computed": 99,
     "declared": 72
    }
