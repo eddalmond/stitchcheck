@@ -683,7 +683,11 @@
     }
 
     // "inc in each st" / "inc in every st" : double.
-    if (/\binc(?:rease)?s?\s+(?:in|into)\s+(?:each|every)\s+st\b/
+    // "stitch" spelled out counts as well — three of the corpus patterns write
+    // "increase in each stitch around" in full words, and neither this rule
+    // nor the "around" one above matched "stitch", so a doubling round came
+    // out unchanged at the row's own width.
+    if (/\binc(?:rease)?s?\s+(?:in|into)\s+(?:each|every)\s+(?:st|stitch)\b/
         .test(text) && /each/.test(text)) {
       if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
       return { produces: widthIn * 2, consumes: widthIn, understood: true, skipped: skipped };
