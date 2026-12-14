@@ -661,7 +661,11 @@
     // meaning, and an entire Santa pattern scored zero because only () was
     // recognised. Square brackets are the ONLY grouping form in some
     // designers' house style, so this is not a rarity.
-    var groupRe = /[\(\[]([^()\[\]]*)[\)\]]\s*(?:x\s*(\d+)|(\d+)\s*(?:times|reps?)|once more|twice)/gi;
+    // "repeat" is optional filler between the bracket and the multiplier:
+    // "(sc, inc) repeat 6 times" is the same instruction as "(sc, inc) 6 times",
+    // and omitting this single word silently collapsed whole rounds to their
+    // inner count — 3 stitches instead of 18 on every growing round.
+    var groupRe = /[\(\[]([^()\[\]]*)[\)\]]\s*(?:repeat\s*(?:from\s*[*a-z]+\s*)?)?(?:x\s*(\d+)|(\d+)\s*(?:times|reps?)|once more|twice)/gi;
     var g;
     var groupConsumed = 0, groupProduced = 0;
     while ((g = groupRe.exec(text)) !== null) {
@@ -896,23 +900,41 @@
           // "1 sc, inc" repeats as a pair — but only when there IS a head in
           // front of it. "9 sc, inc 6 times" repeats just the inc; the 9 sc is
           // the fixed head, and pairing them multiplied the 9 by 6.
-          if (parts.length >= 3
+          //
+          // With a tail present, a two-part list has NO head at all: in
+          // "inc, sc repeat 10 times, inc" the trailing inc is the only fixed
+          // stitch, and "inc, sc" is the unit. Taking one part repeated the sc
+          // ten times and lost all ten increases.
+          //
+          // But "9 sc, inc 6 times, 9 sc" has the same shape and the opposite
+          // reading — there the 9 sc is the head. Structure alone cannot
+          // decide, so try both and keep whichever consumes the row below
+          // exactly; a crochet row that doesn't use up every stitch of the row
+          // beneath it is not a reading of anything.
+          var tries = [1];
+          if (parts.length === 2) tries = [2, 1];
+          else if (parts.length >= 3
               && /^\s*(inc|invdec|dec|sc2tog|dc2tog)\b/i.test(parts[parts.length - 1])
-              && /^\s*\d*\s*(sc|dc|hdc|htr|tr)\b/i.test(parts[parts.length - 2])) {
-            take = 2;
-          }
-          var unitParts = parts.slice(-take);
-          var headParts = parts.slice(0, parts.length - take);
-          var unit = counted(unitParts.join(', '));
-          var head = counted(headParts.join(', '));
-          var tail = counted(after);
-          if (unit.p > 0) {
-            return {
-              produces: head.p + unit.p * mul + tail.p,
-              consumes: head.c + unit.c * mul + tail.c,
+              && /^\s*\d*\s*(sc|dc|hdc|htr|tr)\b/i.test(parts[parts.length - 2])) tries = [2, 1];
+
+          var bestTry = null;
+          for (var ti = 0; ti < tries.length; ti++) {
+            var tk = tries[ti];
+            var uParts = parts.slice(-tk);
+            var hParts = parts.slice(0, parts.length - tk);
+            var u1 = counted(uParts.join(', '));
+            var h1 = counted(hParts.join(', '));
+            var t1 = counted(after);
+            if (u1.p <= 0) continue;
+            var cand = {
+              produces: h1.p + u1.p * mul + t1.p,
+              consumes: h1.c + u1.c * mul + t1.c,
               understood: true, skipped: skipped
             };
+            if (bestTry === null) bestTry = cand;
+            if (widthIn && cand.consumes === widthIn) { bestTry = cand; break; }
           }
+          if (bestTry) return bestTry;
         }
       }
     }

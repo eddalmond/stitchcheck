@@ -144,42 +144,6 @@
   "shape": "sc in each st around"
  },
  {
-  "label": 3,
-  "body": "(Sc, inc) repeat 6 times (18)",
-  "computed": 3,
-  "declared": 18,
-  "state": null,
-  "file": "ami-cerberus",
-  "shape": "sc inc repeat times"
- },
- {
-  "label": 4,
-  "body": "(2 sc, inc) repeat 6 times (24)",
-  "computed": 3,
-  "declared": 24,
-  "state": null,
-  "file": "ami-cerberus",
-  "shape": "sc inc repeat times"
- },
- {
-  "label": 5,
-  "body": "(3 sc, inc) repeat 6 times (30)",
-  "computed": 3,
-  "declared": 30,
-  "state": null,
-  "file": "ami-cerberus",
-  "shape": "sc inc repeat times"
- },
- {
-  "label": 6,
-  "body": "(4 sc, inc) repeat 6 times (36)",
-  "computed": 3,
-  "declared": 36,
-  "state": null,
-  "file": "ami-cerberus",
-  "shape": "sc inc repeat times"
- },
- {
   "label": 11,
   "body": "5 sc, 1 bobble, 7 sc, 1 bobble, 10 sc, 1 bobble, 7 sc, 1 bobble, 3 sc (36)",
   "computed": 5,
@@ -187,33 +151,6 @@
   "state": null,
   "file": "ami-cerberus",
   "shape": "sc bobble sc bobble sc bobble sc bobble sc"
- },
- {
-  "label": 15,
-  "body": "(4 sc, dec) repeat 6 times (30)",
-  "computed": 2,
-  "declared": 30,
-  "state": null,
-  "file": "ami-cerberus",
-  "shape": "sc dec repeat times"
- },
- {
-  "label": 17,
-  "body": "(3 sc, dec) repeat 6 times (24)",
-  "computed": 2,
-  "declared": 24,
-  "state": null,
-  "file": "ami-cerberus",
-  "shape": "sc dec repeat times"
- },
- {
-  "label": 19,
-  "body": "(2 sc, dec) repeat 6 times (18)",
-  "computed": 2,
-  "declared": 18,
-  "state": null,
-  "file": "ami-cerberus",
-  "shape": "sc dec repeat times"
  },
  {
   "label": 4,
