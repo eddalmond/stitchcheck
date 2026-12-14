@@ -1,191 +1,218 @@
 [
  {
-  "label": "ami-bat",
-  "url": "https://www.crazypatterns.net/de/blog/4479/free-crochet-pattern-amigurumi-halloween-bat",
-  "status": "ok",
-  "rows": 13,
-  "counted_rows": 13,
-  "checkable": 1.0
- },
- {
-  "label": "ami-koala",
-  "url": "https://www.crazypatterns.net/en/blog/3915/free-crochet-pattern-mini-koala",
-  "status": "ok",
-  "rows": 16,
-  "counted_rows": 16,
-  "checkable": 1.0
- },
- {
-  "label": "ami-dachshund",
-  "url": "https://amicrochet.com/little-dachshund-amigurumi-free-crochet-pattern/",
-  "status": "ok",
-  "rows": 18,
-  "counted_rows": 18,
-  "checkable": 1.0
- },
- {
   "label": "ami-alpaca",
   "url": "https://www.crazypatterns.net/en/blog/4172/alpaca-free-crochet-pattern",
-  "status": "ok",
-  "rows": 19,
-  "counted_rows": 14,
-  "checkable": 0.74
+  "chars": 2198,
+  "lines": 19
  },
  {
-  "label": "ami-kangaroo",
-  "url": "https://blog.amigurumiallfreepatterns.com/reily-the-kangaroo-and-her-baby-free-crochet-pattern/",
-  "status": "ok",
-  "rows": 16,
-  "counted_rows": 16,
-  "checkable": 1.0
- },
- {
-  "label": "ami-cerberus",
-  "url": "https://yarntoystudio.com/free-patterns/180-no-sew-amigurumi-cerberus-puppy.html",
-  "status": "ok",
-  "rows": 15,
-  "counted_rows": 15,
-  "checkable": 1.0
- },
- {
-  "label": "ami-dragon-plush",
-  "url": "https://madewithsaly.com/lavender-purple-dragon-amigurumi-plush-free-crochet-pattern/",
-  "status": "fetch-failed"
- },
- {
-  "label": "ami-fox",
-  "url": "https://www.prym.com/en/blog/crochet-a-fox",
-  "status": "ok",
-  "rows": 12,
-  "counted_rows": 0,
-  "checkable": 0.0
- },
- {
-  "label": "ami-whale-shark",
-  "url": "https://storylandamis.blog/free-whale-shark-amigurumi-pattern-easy-crochet-tutorial/",
-  "status": "fetch-failed"
- },
- {
-  "label": "ami-dinosaur-daily",
-  "url": "https://www.dailycrochet.com/crochet-little-dinosaur/",
-  "status": "ok",
-  "rows": 7,
-  "counted_rows": 0,
-  "checkable": 0.0
- },
- {
-  "label": "ami-poodle",
-  "url": "https://storylandamis.blog/poodle-dog-amigurumi-pattern-free-crochet-tutorial/",
-  "status": "fetch-failed"
- },
- {
-  "label": "ami-panda",
-  "url": "https://www.crazypatterns.net/en/blog/4373/free-crochet-pattern-for-panda-amigurumi",
-  "status": "ok",
-  "rows": 20,
-  "counted_rows": 13,
-  "checkable": 0.65
- },
- {
-  "label": "ami-dragon-cozy",
-  "url": "https://cozymakery.com/crochet-dragon-pattern/",
-  "status": "ok",
-  "rows": 14,
-  "counted_rows": 14,
-  "checkable": 1.0
+  "label": "ami-bat",
+  "url": "https://www.crazypatterns.net/de/blog/4479/free-crochet-pattern-amigurumi-halloween-bat",
+  "chars": 375,
+  "lines": 13
  },
  {
   "label": "ami-bear",
   "url": "https://mucunnia.com/blogs/news/free-amigurumi-bear-pattern-for-beginners-step-by-step-with-tips",
-  "status": "ok",
-  "rows": 14,
-  "counted_rows": 14,
-  "checkable": 1.0
+  "chars": 477,
+  "lines": 14
+ },
+ {
+  "label": "ami-bunny",
+  "url": "https://www.craftorator.com/14419-make-a-crochet-long-ear-bunny-free-step-by-step-amigurumi-pattern.html",
+  "chars": 2040,
+  "lines": 47
+ },
+ {
+  "label": "ami-cerberus",
+  "url": "https://yarntoystudio.com/free-patterns/180-no-sew-amigurumi-cerberus-puppy.html",
+  "chars": 533,
+  "lines": 15
  },
  {
   "label": "ami-chestnut",
   "url": "https://www.crazypatterns.net/en/blog/4073/free-pattern-amigurumi-chestnut",
-  "status": "ok",
-  "rows": 18,
-  "counted_rows": 17,
-  "checkable": 0.94
+  "chars": 883,
+  "lines": 18
+ },
+ {
+  "label": "ami-dachshund",
+  "url": "https://amicrochet.com/little-dachshund-amigurumi-free-crochet-pattern/",
+  "chars": 738,
+  "lines": 18
+ },
+ {
+  "label": "ami-dinosaur-daily",
+  "url": "https://www.dailycrochet.com/crochet-little-dinosaur/",
+  "chars": 49,
+  "lines": 7
  },
  {
   "label": "ami-dinosaur-soft",
   "url": "https://allamigurumi.com/softest-crochet-dinosaur-amigurumi-pattern-free/",
-  "status": "ok",
-  "rows": 11,
-  "counted_rows": 0,
-  "checkable": 0.0
+  "chars": 769,
+  "lines": 11
+ },
+ {
+  "label": "ami-dragon-cozy",
+  "url": "https://cozymakery.com/crochet-dragon-pattern/",
+  "chars": 445,
+  "lines": 14
+ },
+ {
+  "label": "ami-eevee",
+  "url": "https://hookedonhook.com/eevee-ornament-pattern-free/",
+  "chars": 998,
+  "lines": 55
+ },
+ {
+  "label": "ami-fennec",
+  "url": "https://www.yarnsteps.com/2026/08/nori-pocket-fennec-amigurumi-free-cute.html",
+  "chars": 1251,
+  "lines": 41
+ },
+ {
+  "label": "ami-fox",
+  "url": "https://www.prym.com/en/blog/crochet-a-fox",
+  "chars": 686,
+  "lines": 12
+ },
+ {
+  "label": "ami-kangaroo",
+  "url": "https://blog.amigurumiallfreepatterns.com/reily-the-kangaroo-and-her-baby-free-crochet-pattern/",
+  "chars": 500,
+  "lines": 16
+ },
+ {
+  "label": "ami-kitty",
+  "url": "https://amigurumiaddict.com/how-to-crochet-a-little-kitty-amigurumi/",
+  "chars": 271,
+  "lines": 4
+ },
+ {
+  "label": "ami-koala",
+  "url": "https://www.crazypatterns.net/en/blog/3915/free-crochet-pattern-mini-koala",
+  "chars": 716,
+  "lines": 16
+ },
+ {
+  "label": "ami-nosew-octopus",
+  "url": "https://maisiecrochet.com/no-sew-crochet-octopus/",
+  "chars": 818,
+  "lines": 6
+ },
+ {
+  "label": "ami-octopus",
+  "url": "https://amigurumy.com/how-to-crochet-octopus-amigurumi-pattern-free/",
+  "chars": 77,
+  "lines": 8
+ },
+ {
+  "label": "ami-owl",
+  "url": "https://mavixbio.com/patterns/lilac-owl-amigurumi-pattern/",
+  "chars": 1534,
+  "lines": 46
+ },
+ {
+  "label": "ami-owl2",
+  "url": "https://www.crazypatterns.net/en/blog/4973/free-crochet-pattern-for-owl",
+  "chars": 6517,
+  "lines": 80
+ },
+ {
+  "label": "ami-panda",
+  "url": "https://www.crazypatterns.net/en/blog/4373/free-crochet-pattern-for-panda-amigurumi",
+  "chars": 1679,
+  "lines": 20
+ },
+ {
+  "label": "ami-pumpkin-hat",
+  "url": "https://amigurumicorner.com/amigurumi-pumpkin-top-hat-pattern/",
+  "chars": 1867,
+  "lines": 41
+ },
+ {
+  "label": "gar-babycardigan",
+  "url": "https://crochetdreamz.com/free-crochet-pattern-baby-cardigan/",
+  "chars": 18022,
+  "lines": 74
+ },
+ {
+  "label": "gar-babyhoodie",
+  "url": "https://crochetcrosiahome.blogspot.com/2025/06/crochet-baby-hoodie-cardigan-baby-coat.html",
+  "chars": 5025,
+  "lines": 67
+ },
+ {
+  "label": "gar-babyjacket",
+  "url": "https://crochet-patterns-free.com/crochet-baby-jacket-cardigan-free/",
+  "chars": 14243,
+  "lines": 64
  },
  {
   "label": "gar-evangeline",
   "url": "https://corner2cornercrochet.com/blogs/crochet-tutorials/free-cardigan-crochet-pattern-evangeline-cardigan",
-  "status": "ok",
-  "rows": 20,
-  "counted_rows": 0,
-  "checkable": 0.0
- },
- {
-  "label": "gar-cloudy-day",
-  "url": "https://woolymamacrochet.com/the-cloudy-day-cardigan-free-crochet-pattern-tutorial-no-sew/",
-  "status": "fetch-failed"
+  "chars": 1788,
+  "lines": 20
  },
  {
   "label": "gar-fall-jacket",
   "url": "https://trishagurumi.com/crochet-cardigan-fall-jacket-free-pattern/",
-  "status": "ok",
-  "rows": 4,
-  "counted_rows": 0,
-  "checkable": 0.0
- },
- {
-  "label": "gar-jude-kids",
-  "url": "https://themoulehole.com/2026/04/30/free-crochet-kids-cardigan-pattern-jude-cardigan/",
-  "status": "too-few-rows",
-  "rows": 0
- },
- {
-  "label": "gar-hexagon",
-  "url": "https://okiegirlblingnthings.com/2026/09/18/easy-solid-hexagon-cardigan-free-crochet-pattern/",
-  "status": "fetch-failed"
+  "chars": 1688,
+  "lines": 4
  },
  {
   "label": "gar-flared",
   "url": "https://www.craftorator.com/lessons/8759-crochet-flared-cardigan.html",
-  "status": "ok",
-  "rows": 7,
-  "counted_rows": 0,
-  "checkable": 0.0
+  "chars": 1058,
+  "lines": 7
  },
  {
-  "label": "doily-round",
-  "url": "https://www.craftorator.com/lessons/9509-easy-crochet-round-doily-pattern-37cm-14-6in-beginner-friendly-lace-doily-for-home-d-cor.html",
-  "status": "too-few-rows",
-  "rows": 0
+  "label": "hat-earflap",
+  "url": "https://oombawkadesigncrochet.com/hdc-earflap-hat-pattern-free-crochet/",
+  "chars": 22885,
+  "lines": 325
  },
  {
-  "label": "doily-spring",
-  "url": "https://redagapeblog.com/free-crochet-spring-doily-pattern/",
-  "status": "too-few-rows",
-  "rows": 0
+  "label": "hat-highland",
+  "url": "https://sunflowercottagecrochet.com/free-highland-beanie-a-cozy-crochet-hat-pattern-in-9-sizes/",
+  "chars": 1411,
+  "lines": 10
  },
  {
-  "label": "doily-whimsical",
-  "url": "https://purljam.uk/patterns/whimsical-doily-crochet-pattern.html",
-  "status": "too-few-rows",
-  "rows": 2
+  "label": "hat-simple-worsted",
+  "url": "https://purljam.uk/patterns/simple-worsted-beanie-pattern.html",
+  "chars": 838,
+  "lines": 22
  },
  {
-  "label": "doily-petals",
-  "url": "https://www.craftorator.com/lessons/9042-crochet-6-petals-doily.html",
-  "status": "too-few-rows",
-  "rows": 0
+  "label": "sh-heart-lace",
+  "url": "https://www.kristinomdahl.com/free-shawl-crochet-heart-lace-stitch-pattern/",
+  "chars": 3997,
+  "lines": 16
  },
  {
-  "label": "doily-boho",
-  "url": "https://www.eharrisgallery.com/aunt-lydias-boho-nights-doily/",
-  "status": "too-few-rows",
-  "rows": 0
+  "label": "sh-shell-lace",
+  "url": "https://www.crochetforyoublog.com/2019/07/crochet-shell-lace-shawl/",
+  "chars": 8360,
+  "lines": 49
+ },
+ {
+  "label": "sh-tendril",
+  "url": "https://www.anniedesigncrochet.com/tendril-shawl-revisited-free-crochet-pattern/",
+  "chars": 1744,
+  "lines": 12
+ },
+ {
+  "label": "sq-basic",
+  "url": "https://hobbii.com/blogs/news/how-to-crochet-a-basic-granny-square",
+  "chars": 851,
+  "lines": 5
+ },
+ {
+  "label": "sq-hearts",
+  "url": "https://www.craftorator.com/lessons/8496-crochet-granny-hearts-square.html",
+  "chars": 275,
+  "lines": 5
  }
 ]
