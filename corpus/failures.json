@@ -6,7 +6,8 @@
   "declared": 26,
   "state": null,
   "file": "ami-bunny",
-  "shape": "inc repeat times"
+  "shape": "inc repeat times",
+  "cascade": false
  },
  {
   "label": 6,
@@ -15,7 +16,8 @@
   "declared": 26,
   "state": null,
   "file": "ami-bunny",
-  "shape": "sc in each st sts"
+  "shape": "sc in each st sts",
+  "cascade": true
  },
  {
   "label": 7,
@@ -24,7 +26,8 @@
   "declared": 26,
   "state": null,
   "file": "ami-bunny",
-  "shape": "sc in each st sts"
+  "shape": "sc in each st sts",
+  "cascade": true
  },
  {
   "label": 9,
@@ -33,6 +36,7 @@
   "declared": 64,
   "state": null,
   "file": "ami-pumpkin-hat",
-  "shape": "sc inc sc inc repeat times"
+  "shape": "sc inc sc inc repeat times",
+  "cascade": false
  }
 ]

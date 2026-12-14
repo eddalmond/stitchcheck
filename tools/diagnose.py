@@ -50,15 +50,25 @@ rows = []
 for fn in sorted(os.listdir(CORPUS)):
     if not fn.endswith(".txt"):
         continue
-    for r in analyse(os.path.join(CORPUS, fn)):
+    allrows = analyse(os.path.join(CORPUS, fn))
+    # A disagreement is only a ROOT if it isn't inherited from one above it.
+    # "1 SC in each st (26 sts)" computes 4 purely because the row before it
+    # was wrong — it is correct at the right width. Without this, one typo
+    # reads as a dozen parser bugs and sends you fixing rows that work.
+    blocked = False
+    for r in allrows:
         if r["computed"] is not None and r["declared"] is not None \
                 and r["computed"] != r["declared"]:
-            rows.append({**r, "file": fn[:-4], "shape": shape(r.get("body", ""))})
+            rows.append({**r, "file": fn[:-4], "shape": shape(r.get("body", "")),
+                         "cascade": blocked})
+            blocked = True
 
-print(f"{len(rows)} disagreeing rows across the corpus\n")
+print(f"{len(rows)} disagreeing rows across the corpus "
+      f"({sum(1 for r in rows if not r['cascade'])} root, "
+      f"{sum(1 for r in rows if r['cascade'])} cascaded)\n")
 print("TOP FAILURE SHAPES")
 print("-" * 78)
-for sh, n in Counter(r["shape"] for r in rows).most_common(18):
+for sh, n in Counter(r["shape"] for r in rows if not r["cascade"]).most_common(18):
     print(f"{n:4}x  {sh}")
 
 print("\nSAMPLE OF EACH")
@@ -71,6 +81,7 @@ for r in rows:
     if len(seen) > 14:
         break
     print(f"[{r['file']} R{r['label']}] {r.get('body','')[:78]}")
-    print(f"     computed {r['computed']} vs declared {r['declared']}")
+    print(f"     computed {r['computed']} vs declared {r['declared']}"
+          + ("   (cascade — correct on its own)" if r["cascade"] else ""))
 
 json.dump(rows, open(os.path.join(CORPUS, "failures.json"), "w"), indent=1)
