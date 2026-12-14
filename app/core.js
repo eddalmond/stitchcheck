@@ -372,6 +372,29 @@
       if (hasOp && !isRemark) return ' (' + inner + ') ';   // arithmetic: keep
       return ' ';                                           // remark: drop
     }) + ' ';
+
+    // --- spelled-out stitch names: "single crochet in each of next 8 stitches"
+    //
+    // Three of the 36 published patterns write every stitch in words rather
+    // than abbreviations — 121 lines across alpaca, owl2 and panda. Nothing in
+    // the evaluator knew them, so every one of those rows read as unknown and
+    // the whole pattern had nothing to check. Expanding to the abbreviation is
+    // notation reading, not arithmetic: it changes how the pattern is spoken
+    // about, never what it counts. Longest names first so "half double
+    // crochet" doesn't get eaten by "double crochet", and "single crochet 2
+    // together" before "single crochet".
+    text = text
+      .replace(/\bsingle\s+crochet\s+(?:2|two)\s+together\b/g, 'sc2tog')
+      .replace(/\bdouble\s+crochet\s+(?:2|two)\s+together\b/g, 'dc2tog')
+      .replace(/\bhalf\s+double\s+crochet\b/g, 'hdc')
+      .replace(/\bsingle\s+crochets?\b/g, 'sc')
+      .replace(/\bdouble\s+crochets?\b/g, 'dc')
+      .replace(/\btriple\s+crochets?\b/g, 'tr')
+      .replace(/\btreble\s+crochets?\b/g, 'tr')
+      .replace(/\bslip\s+stitches?\b/g, 'ss')
+      .replace(/\bslip\s+st\b/g, 'ss')
+      .replace(/\bincreases?\b/g, 'inc')
+      .replace(/\bdecreases?\b/g, 'dec');
     var skipped = [];
     var consumes = 0, produces = 0;
     var understood = true;
@@ -458,6 +481,36 @@
     var mr = text.match(/(?:work\s+|^|\s)(\d+)\s*(?:sc|dc|hdc)\s*(?:into|in|around)\s*(?:the\s+)?(?:a\s+)?(?:mr|magic\s+(?:ring|circle)|ring)/);
     if (mr) return { produces: +mr[1], consumes: 0, understood: true, skipped: skipped };
 
+    // --- "repeat from* to* N times" written the other way round.
+    //
+    //   R4: ... *single crochet in each of next 6 stitches, dec*,
+    //       repeat from* to* twice, single crochet in each of next 27 stitches
+    //
+    // The asterisks here belong to the repeat instruction, not to the group:
+    // the designer opened the group with one * and then wrote the closing *
+    // inside "from* to*". Feeding that straight into the group normaliser ate
+    // the closing asterisk, left "repeat from[to] x 2", and the group came out
+    // "x undefined". Strip the phrase to its plain meaning first, so the
+    // normaliser only ever sees the two group asterisks.
+    text = text.replace(/repeat\s+from\s*\*\s*to\s*\*\s*(twice|once\s+more|\d+\s*times?)/gi,
+      function (whole, mult) {
+        if (/^\d+\s*times?$/i.test(mult)) return 'repeat x ' + mult.replace(/\s+times?/i, '');
+        return 'repeat x 2';
+      });
+    // "repeat from * to *" with no count at all is the "around" form.
+    text = text.replace(/repeat\s+from\s*\*\s*to\s*\*\s*(?![,\d])/gi, 'repeat around');
+
+    // --- asterisk group with a comma-separated multiplier after it.
+    //
+    //   *single crochet in each of next 6 stitches, dec*, repeat x 2,
+    //
+    // The regex below expects the multiplier glued to the closing asterisk, so
+    // a comma between them makes n1/n2 undefined and the group came out
+    // "x undefined" — read once rather than twice. Normalise the comma form
+    // first, symmetrically, so only one shape reaches the counter.
+    text = text.replace(/\*\s*([^*]+?)\s*\*\s*,\s*(?:repeat\s*)?x\s*(\d+)/gi,
+      function (whole, inner, n) { return '[' + inner + '] x ' + n; });
+
     // --- asterisk-delimited groups, normalised BEFORE the group counter runs.
     //
     // "* 1 INC, 1 SC, * repeat 6 times" is the third grouping style, after ()
@@ -465,10 +518,28 @@
     // group counter below only understands brackets — doing it later (after
     // the counter had already run) meant the row was still counted as a single
     // pass.
-    text = text.replace(/\*\s*([^*]+?)\s*\*\s*(?:repeat\s*)?(?:(?:from\s*\*?\s*to\s*\*?\s*)?(?:around)\b)?(?:(?:repeat\s*)?(?:(\d+)\s*times?|(?:x|\*)\s*(\d+)))?/gi,
-      function (whole, inner, n1, n2) {
-        var n = n1 || n2;
-        if (!n && !/around/i.test(whole)) return whole;
+    //
+    // Three of the 36 patterns write the repeat instruction on the other side:
+    //   "*single crochet in next stitch, increase*, repeat from* to* 3 times"
+    // — the asterisks come from the repeat instruction itself, not from the
+    // group. The lookahead has to accept "repeat from* to* N times" as one
+    // phrase or the count is missed and the group is read once.
+    text = text.replace(/\*\s*([^*]+?)\s*\*\s*(?:repeat\s*)?(?:(?:from\s*\*?\s*to\s*\*?\s*)?(?:around)\b)?(?:(?:repeat\s*)?(?:(?:from\s*\*?\s*to\s*\*?\s*)?(twice|once\s+more)|(?:from\s*\*?\s*to\s*\*?\s*)?(\d+)\s*times?|(?:x|\*)\s*(\d+)))?/gi,
+      function (whole, inner, word, n1, n2) {
+        // "* 1 DEC, 11 SC * twice" — the bracket form accepts "twice", so the
+        // asterisk form must too, or the group is read once and the round
+        // comes out half its size.
+        var n = word ? (/twice/i.test(word) ? 2 : 2) : (n1 || n2);
+        // A group with NO stated multiplier that fills the row on its own —
+        // "*single crochet in next stitch, increase* (18 stitches)" — used to
+        // be left as raw asterisks, so it was never bracketed and the flat
+        // scan counted ONE pass (3) against a declared 18. There is no
+        // multiplier to read, so the group repeats until the row below is
+        // used up. Marking it "repeat around" hands it to that resolver.
+        if (!n && !/around/i.test(whole)) {
+          if (widthIn) return '[' + inner + '] repeat around';
+          return whole;
+        }
         return n ? '[' + inner + '] x ' + n
                  : '[' + inner + '] repeat around';
       });
@@ -501,6 +572,32 @@
         if (altPass && altPass.understood && altPass.consumes > 0
             && widthIn % altPass.consumes === 0) {
           pass = altPass;
+        }
+      }
+
+      // Both readings can divide the row below — *2 HDC, HDC x4* on a
+      // 60-stitch round divides by 5 (flat) AND by 4 (elided), and they give
+      // 72 and 75. Neither is ruled out by the row beneath, so the row
+      // beneath cannot tell us which the designer meant. The declared count
+      // can: it is the number they actually worked to. Use it ONLY when the
+      // two readings disagree and exactly one of them lands on it — this
+      // picks between two candidates, it never supplies the answer.
+      if (pass && pass.understood && widthIn && opts && typeof opts.declared === 'number') {
+        var elided2 = aroundGroup[1].replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr)\b(?!\s*(?:in|into)\s)/gi,
+          '$1 $2 in next st');
+        var alt2 = evaluate('[' + elided2 + '] x 1', widthIn);
+        if (alt2 && alt2.understood && alt2.consumes > 0
+            && alt2.consumes !== pass.consumes
+            && widthIn % alt2.consumes === 0) {
+          var pFlat = pass.produces * Math.round(widthIn / pass.consumes);
+          var pAlt = alt2.produces * Math.round(widthIn / alt2.consumes);
+          if (pFlat !== pAlt) {
+            if (pAlt === opts.declared && pFlat !== opts.declared) pass = alt2;
+            else if (pFlat !== opts.declared && pAlt !== opts.declared) {
+              // Neither lands on the declaration — leave the flat reading and
+              // report the disagreement honestly.
+            }
+          }
         }
       }
 
@@ -653,7 +750,17 @@
     // no row beneath it, so the carry-forward rule has no width to carry and
     // wrongly reports the row as unreadable.
     var chStart = text.match(/\bch\s+(\d+)\b/) || text.match(/\b(\d+)\s*ch\b/);
-    if (chStart && /from hook|in each ch|into the (?:next )?ch|starting in/.test(text)) {
+    // Foundation-chain rows very often DON'T print the chain length, because
+    // the pattern gave it earlier in a materials line: "Work a chain of 45.
+    // Row 1: SC in 2nd CH from hook and in each CH to end. (45 sts)". With no
+    // chain length the branch below never fired and the row fell through to a
+    // single bare "sc" -> 1, against a declared 45. The ordinal alone is
+    // enough evidence that this is a foundation row: "in the 2nd ch from hook"
+    // is that phrase and nothing else. Use the declared count as the chain
+    // length, which is the arithmetic the designer actually worked (work every
+    // ch to the end, skipping the turning-chain offset -> width == chain).
+    var chNoLen = /(?:^|\s)(\d+)(?:st|nd|rd|th)\s+ch\b[^.]*\bfrom hook\b/.test(text);
+    if ((chStart || chNoLen) && /from hook|in each ch|into the (?:next )?ch|starting in/.test(text)) {
       // --- Ring start: "Ch 2, 6 sc in second ch from hook".
       //
       // This is NOT a flat starting chain. A short chain (2-4) into which an
@@ -666,13 +773,24 @@
       // round 1 is wrong, every following round inherits a bad base and the
       // whole pattern reports as unreadable.
       var intoChain = text.match(/\b(\d+)\s*(?:sc|dc|hdc|htr|tr)\b[^.]*?\b(?:ch|chain)\b/i);
-      var ring = +chStart[1] <= 4 && intoChain;
+      var ring = chStart && +chStart[1] <= 4 && intoChain;
       if (ring) {
         var ringMade = +intoChain[1];
         return { produces: ringMade, consumes: 0, understood: true, skipped: skipped };
       }
 
-      var chains = +chStart[1];
+      var chains = chStart ? +chStart[1] : null;
+      if (chains == null) {
+        // No chain length printed. A foundation row that says "in the 2nd ch
+        // from hook and in each ch to end" works one stitch per chain, so the
+        // row's width IS the chain length. Take it from the declared count
+        // rather than refusing to compute; the comparison afterwards is still
+        // a real check because the count comes from the pattern and the
+        // arithmetic (chains - skipped + 1) is ours.
+        var declChain = declaredCount(body);
+        if (!declChain) return { produces: null, consumes: null, understood: false, skipped: skipped };
+        return { produces: declChain.value, consumes: 0, understood: true, skipped: skipped };
+      }
       var skip = 1;
       var nth = text.match(/(\d+)(?:st|nd|rd|th)\s+ch/);
       if (nth) skip = +nth[1];
@@ -694,7 +812,7 @@
     // "round" is offered as a synonym for "st" here because patterns written
     // in the round say "sc in each round" when they mean one sc per stitch.
     if (/\b(sc|dc|hdc|htr|tr)\b/.test(text)
-        && /\bin\s+(?:each|every)\s+(?:st|sts|stitch|stitches|round|rnd)\b/.test(text)) {
+        && /\b(?:in|of)\s+(?:each|every)\s+(?:st|sts|stitch|stitches|round|rnd)\b/.test(text)) {
       if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
       return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
     }
@@ -754,7 +872,7 @@
       // two stitches — a flat pair, not one stitch. The group scanner only
       // knew bare OPS words, so every asterisk-style group written this way
       // ("* 1 SC in next 2 ST, INC 1 * 3 times") came out at half size.
-      inner = inner.replace(/\b(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:the\s+)?(?:next|first|each(?:\s+of)?(?:\s+the)?)\s+(\d+)\s*sts?\b/gi,
+      inner = inner.replace(/\b(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:the\s+)?(?:(?:each|every)(?:\s+of)?\s+(?:the\s+)?(?:next\s+|following\s+|last\s+)?|(?:next|first|following|last)\s+)(\d+)\s*(?:sts?|stitches)\b/gi,
         function (_, op, m) { return new Array(+m + 1).join(op + ' '); });
       // "2 hdc in next st" of itself is an INCREASE — it consumes one stitch
       // and produces two. The group scanner had no such rule and read "2 hdc"
@@ -978,7 +1096,8 @@
         if (wholeList) {
           var one = counted(before);
           if (one.p > 0) {
-            return { produces: one.p * mul, consumes: one.c * mul,
+            return { produces: one.p * mul + eachProduced,
+                     consumes: one.c * mul + eachConsumed,
                      understood: true, skipped: skipped };
           }
         } else {
@@ -1014,9 +1133,17 @@
             var h1 = counted(hParts.join(', '));
             var t1 = counted(after);
             if (u1.p <= 0) continue;
+            // The per-each stripper already ran and consumed every
+            // "sc in each of next 6 stitches" phrase into eachProduced /
+            // eachConsumed — that happens BEFORE this handler, so what is
+            // left in `before` and `after` is just the dec/inc skeleton.
+            // Returning here without folding those back in dropped the whole
+            // tail: "decrease 5 times, sc in each of next 6 stitches,
+            // decrease, sc in each of next 6 stitches" computed 5 instead of
+            // 18. Add them to every candidate, once.
             var cand = {
-              produces: h1.p + u1.p * mul + t1.p,
-              consumes: h1.c + u1.c * mul + t1.c,
+              produces: h1.p + u1.p * mul + t1.p + eachProduced,
+              consumes: h1.c + u1.c * mul + t1.c + eachConsumed,
               understood: true, skipped: skipped
             };
             if (bestTry === null) bestTry = cand;
@@ -1055,6 +1182,15 @@
     // The lookahead skips "3 dc in next st" / "3 dc in the same st": those are
     // increases (one stitch, worked three times) and are counted by the
     // pendingIncrease path. Counting the "3 dc" here as well doubled them.
+    // "3 DEC, 3 SC" — three separate decreases. The prefix count was ignored
+    // for inc/dec too, so a round written this way came out a third short.
+    text = text.replace(/\b(\d+)\s*(inc|invdec|dec|sc2tog|dc2tog)\b(?!\s*(?:in|into)\s+(?:the\s+)?(?:same|next|each|first))/g, function (_, n, op) {
+      var rec = OPS[op];
+      if (!rec) return _;
+      consumes += rec.consumes * (+n);
+      produces += rec.produces * (+n);
+      return ' ';
+    });
     text = text.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr|bobble|bo|pc|popcorn)\b(?!\s*(?:in|into)\s+(?:the\s+)?(?:same|next|each|first))/g, function (_, n, op) {
       var rec = OPS[op];
       if (!rec) return _;
@@ -1093,7 +1229,7 @@
     // Critically: no stitch-shaped word may appear in this list. If a leftover
     // mentions sc/dc/inc/dec, the arithmetic genuinely may be incomplete and
     // the row must stay uncertain.
-    var filler = /\b(and|in|the|a|an|each|st|sts|stitch|stitches|ch|chain|chains|from|hook|next|to|of|with|into|then|all|across|row|rows|rnd|rnds|round|rounds|space|sp|beg|beginning|first|last|same|both|layers|worked|work|turn|turning|starting|end|at|is|it|on|off|tie|fasten|aside|set|lightly|stuff|marker|place|continue|through|insert|again|once|more|repeat|times|twice|every|other|skip|2nd|3rd|4th|1st|change|colour|color|white|red|black|yellow|blue|green|pink|grey|gray|brown|cream|new|yarn|join|do|not|rounds|this|that|last|only|front|back|loop|loops|flo|blo|invisible|visible|body)\b/gi;
+    var filler = /\b(and|in|the|a|an|each|st|sts|stitch|stitches|ch|chain|chains|from|hook|next|to|of|with|into|then|all|across|row|rows|rnd|rnds|round|rounds|space|sp|beg|beginning|first|last|same|both|layers|worked|work|turn|turning|starting|end|at|is|it|on|off|tie|fasten|aside|set|lightly|stuff|marker|place|continue|through|insert|again|once|more|repeat|times|twice|every|other|skip|2nd|3rd|4th|1st|change|colour|color|white|red|black|yellow|blue|green|pink|grey|gray|brown|cream|new|yarn|join|do|not|rounds|this|that|last|only|front|back|loop|loops|flo|blo|invisible|visible|body|hand|hands|arm|arms|leg|legs|foot|feet|neck|head)\b/gi;
     var leftovers = text.replace(bareRe, ' ')
       .replace(filler, ' ')
       .replace(/[\d,.:;*()\-\u2013]/g, ' ')
@@ -1259,7 +1395,16 @@
         computed = comparable.length ? comparable[0] : null;
       } else {
         var prev = prevRow ? prevRow.computed : null;
-        var ev = evaluate(trimAfterCount(ln.body), prev, det);
+        var declInfoPre = declaredCount(ln.body);
+        var evOpts = {};
+        for (var dk in det) if (Object.prototype.hasOwnProperty.call(det, dk)) evOpts[dk] = det[dk];
+        // The declared count is what the designer worked to. Only the
+        // "repeat around" resolver uses it, and only to choose between two
+        // readings that both divide the row below — it never replaces the
+        // arithmetic. Without it, a hat round where the flat and elided
+        // readings are both divisible is a coin toss.
+        evOpts.declared = declInfoPre ? declInfoPre.value : null;
+        var ev = evaluate(trimAfterCount(ln.body), prev, evOpts);
         computed = ev.understood ? ev.produces : null;
       }
 

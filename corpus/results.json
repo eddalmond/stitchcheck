@@ -4,10 +4,10 @@
   "text_rows": 19,
   "counted_lines": 14,
   "parsed": 34,
-  "comparable": 0,
-  "agree": 0,
+  "comparable": 13,
+  "agree": 13,
   "disagree": 0,
-  "unchecked": 14,
+  "unchecked": 1,
   "disagree_rows": []
  },
  {
@@ -38,8 +38,8 @@
   "counted_lines": 44,
   "parsed": 72,
   "comparable": 63,
-  "agree": 58,
-  "disagree": 5,
+  "agree": 60,
+  "disagree": 3,
   "unchecked": 0,
   "disagree_rows": [
    {
@@ -56,16 +56,6 @@
     "row": 7,
     "computed": 4,
     "declared": 26
-   },
-   {
-    "row": 8,
-    "computed": 12,
-    "declared": 24
-   },
-   {
-    "row": 5,
-    "computed": 4,
-    "declared": 6
    }
   ]
  },
@@ -239,27 +229,21 @@
   "text_rows": 80,
   "counted_lines": 42,
   "parsed": 109,
-  "comparable": 1,
-  "agree": 0,
-  "disagree": 1,
-  "unchecked": 41,
-  "disagree_rows": [
-   {
-    "row": 4,
-    "computed": 0,
-    "declared": 24
-   }
-  ]
+  "comparable": 39,
+  "agree": 39,
+  "disagree": 0,
+  "unchecked": 3,
+  "disagree_rows": []
  },
  {
   "label": "ami-panda",
   "text_rows": 20,
   "counted_lines": 13,
   "parsed": 25,
-  "comparable": 0,
-  "agree": 0,
+  "comparable": 13,
+  "agree": 13,
   "disagree": 0,
-  "unchecked": 13,
+  "unchecked": 0,
   "disagree_rows": []
  },
  {
@@ -306,17 +290,11 @@
   "text_rows": 64,
   "counted_lines": 32,
   "parsed": 87,
-  "comparable": 20,
-  "agree": 19,
-  "disagree": 1,
-  "unchecked": 22,
-  "disagree_rows": [
-   {
-    "row": 1,
-    "computed": 1,
-    "declared": 45
-   }
-  ]
+  "comparable": 21,
+  "agree": 21,
+  "disagree": 0,
+  "unchecked": 21,
+  "disagree_rows": []
  },
  {
   "label": "gar-evangeline",
@@ -379,16 +357,10 @@
   "counted_lines": 6,
   "parsed": 22,
   "comparable": 6,
-  "agree": 5,
-  "disagree": 1,
+  "agree": 6,
+  "disagree": 0,
   "unchecked": 0,
-  "disagree_rows": [
-   {
-    "row": 6,
-    "computed": 60,
-    "declared": 72
-   }
-  ]
+  "disagree_rows": []
  },
  {
   "label": "sh-heart-lace",
