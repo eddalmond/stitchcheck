@@ -1,0 +1,7 @@
+Row 1: Working toward the 1st stitch marker, ch 1, sc in first st, *hdc in next, sl st in next, repeat from * to last 2 sts before stitch marker, hdc in next st, sc2tog, turn – 27(31, 35, 39, 43, 45, 49, 53, 57) sts
+Row 2: Ch 1, sc2tog, *hdc in next, sl st in next, repeat from * to last st, sc, turn – 26(30, 34, 38, 42, 44, 48, 52, 56) sts
+Row 3: Ch 1, sc in first st, *hdc in next, sl st in next, repeat from * to last 3 sts, hdc in next st, sc2tog, turn – 25(29, 33, 37, 41, 43, 47, 51, 55) sts
+Row 4: Ch 1, sc2tog, *hdc in next, sl st in next, repeat from * to last st, sc, turn – 24(28, 32, 36, 40, 42, 46, 50, 54) sts
+Row 5: Ch 1, sc in first st, *hdc in next, sl st in next, repeat from * to last 3 sts, hdc in next st, sc2tog, turn – 23(27, 31, 35, 39, 41, 45, 49, 53) sts
+Row 6: Ch 1, sc in first st, *sl st in next, hdc in next, repeat from * to last st, sc in last, turn – 23(27, 31, 35, 39, 41, 45, 49, 53) sts
+Row 7: Ch 1, sc in first st, *hdc in next, sl st in next, repeat from * to last st, sc, turn – 23(27, 31, 35, 39, 41, 45, 49, 53) sts

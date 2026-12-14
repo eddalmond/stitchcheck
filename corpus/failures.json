@@ -1,0 +1,1199 @@
+[
+ {
+  "label": 4,
+  "body": "* 1 INC, 1 SC, * repeat 6 times (18 sts)",
+  "computed": 3,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "inc sc repeat times sts"
+ },
+ {
+  "label": 5,
+  "body": "1 SC in each stitch (18 sts)",
+  "computed": 3,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each stitch sts"
+ },
+ {
+  "label": 6,
+  "body": "* 1 INC, 2 SC, * repeat 6 times (24 sts)",
+  "computed": 3,
+  "declared": 24,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "inc sc repeat times sts"
+ },
+ {
+  "label": 7,
+  "body": "* 1 INC, 3 SC, * repeat 6 times (30 sts)",
+  "computed": 3,
+  "declared": 30,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "inc sc repeat times sts"
+ },
+ {
+  "label": 8,
+  "body": "1 SC in each stitch (30 sts)",
+  "computed": 3,
+  "declared": 30,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each stitch sts"
+ },
+ {
+  "label": 9,
+  "body": "1 SC in each stitch (30 sts)",
+  "computed": 3,
+  "declared": 30,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each stitch sts"
+ },
+ {
+  "label": 10,
+  "body": "1 SC in each stitch (30 sts)",
+  "computed": 3,
+  "declared": 30,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each stitch sts"
+ },
+ {
+  "label": 11,
+  "body": "1 SC in each stitch (30 sts)",
+  "computed": 3,
+  "declared": 30,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each stitch sts"
+ },
+ {
+  "label": 12,
+  "body": "* DEC, 3 SC * repeat 6 times (24 sts)",
+  "computed": 2,
+  "declared": 24,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "dec sc repeat times sts"
+ },
+ {
+  "label": 13,
+  "body": "1 SC in each stitch (24 sts)",
+  "computed": 2,
+  "declared": 24,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each stitch sts"
+ },
+ {
+  "label": 14,
+  "body": "* 1 DEC, 2 SC * repeat 6 times (18 sts)",
+  "computed": 2,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "dec sc repeat times sts"
+ },
+ {
+  "label": 15,
+  "body": "1 SC in each stitch (18 sts)",
+  "computed": 2,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each stitch sts"
+ },
+ {
+  "label": 16,
+  "body": "* 1 DEC, 1 SC * repeat 6 times (12 sts)",
+  "computed": 2,
+  "declared": 12,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "dec sc repeat times sts"
+ },
+ {
+  "label": 3,
+  "body": "* 1 INC, 1 SC * repeat 6 times (18 sts)",
+  "computed": 3,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "inc sc repeat times sts"
+ },
+ {
+  "label": 4,
+  "body": "* 1 INC, 2 SC * repeat 6 times (24 sts)",
+  "computed": 3,
+  "declared": 24,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "inc sc repeat times sts"
+ },
+ {
+  "label": 5,
+  "body": "* 1 INC, 11, * repeat 2 times (26)",
+  "computed": 2,
+  "declared": 26,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "inc repeat times"
+ },
+ {
+  "label": 6,
+  "body": "1 SC in each st (26 sts)",
+  "computed": 2,
+  "declared": 26,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st sts"
+ },
+ {
+  "label": 7,
+  "body": "1 SC in each st (26 sts)",
+  "computed": 2,
+  "declared": 26,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st sts"
+ },
+ {
+  "label": 8,
+  "body": "* 1 DEC, 11 SC * twice (24 sts)",
+  "computed": 2,
+  "declared": 24,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "dec sc twice sts"
+ },
+ {
+  "label": 9,
+  "body": "* 1 DEC, 2 SC * 6 times (18 sts)",
+  "computed": 12,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "dec sc times sts"
+ },
+ {
+  "label": 10,
+  "body": "1 SC in each st (18 sts)",
+  "computed": 12,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st sts"
+ },
+ {
+  "label": 11,
+  "body": "1 SC in each st (18 sts)",
+  "computed": 12,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st sts"
+ },
+ {
+  "label": 12,
+  "body": "1 SC in each st (18 sts)",
+  "computed": 12,
+  "declared": 18,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st sts"
+ },
+ {
+  "label": 2,
+  "body": "* 1 SC, INC * repeat 3 times (9 sts)",
+  "computed": 3,
+  "declared": 9,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc inc repeat times sts"
+ },
+ {
+  "label": 5,
+  "body": "3 DEC, 3 SC (6)",
+  "computed": 2,
+  "declared": 6,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "dec sc"
+ },
+ {
+  "label": 5,
+  "body": "* 1 SC, DEC * repeat 4 times (8 sts)",
+  "computed": 2,
+  "declared": 8,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc dec repeat times sts"
+ },
+ {
+  "label": 4,
+  "body": "* 1 SC in next 2 ST, INC 1 * 3 times. (12)",
+  "computed": 9,
+  "declared": 12,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in next st inc times"
+ },
+ {
+  "label": 5,
+  "body": "* 1 SC in next 3 ST, INC 1 * 3 times. (15)",
+  "computed": 9,
+  "declared": 15,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in next st inc times"
+ },
+ {
+  "label": 6,
+  "body": "1 SC in each ST around. (15)",
+  "computed": 9,
+  "declared": 15,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 7,
+  "body": "1 SC in each ST around. (15)",
+  "computed": 9,
+  "declared": 15,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 8,
+  "body": "1 SC in each ST around. (15)",
+  "computed": 9,
+  "declared": 15,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 9,
+  "body": "* 1 SC in next 3 ST, DEC 1 * 3 times. (12)",
+  "computed": 6,
+  "declared": 12,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in next st dec times"
+ },
+ {
+  "label": 10,
+  "body": "1 SC in each ST around. (12)",
+  "computed": 6,
+  "declared": 12,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 11,
+  "body": "1 SC in each ST around. (12)",
+  "computed": 6,
+  "declared": 12,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 12,
+  "body": "* 1 SC in next 2 ST, DEC 1 * 3 times. (9)",
+  "computed": 6,
+  "declared": 9,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in next st dec times"
+ },
+ {
+  "label": 13,
+  "body": "1 SC in each ST around. (9)",
+  "computed": 6,
+  "declared": 9,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 14,
+  "body": "1 SC in each ST around. (9)",
+  "computed": 6,
+  "declared": 9,
+  "state": null,
+  "file": "ami-bunny",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 3,
+  "body": "(Sc, inc) repeat 6 times (18)",
+  "computed": 3,
+  "declared": 18,
+  "state": null,
+  "file": "ami-cerberus",
+  "shape": "sc inc repeat times"
+ },
+ {
+  "label": 4,
+  "body": "(2 sc, inc) repeat 6 times (24)",
+  "computed": 3,
+  "declared": 24,
+  "state": null,
+  "file": "ami-cerberus",
+  "shape": "sc inc repeat times"
+ },
+ {
+  "label": 5,
+  "body": "(3 sc, inc) repeat 6 times (30)",
+  "computed": 3,
+  "declared": 30,
+  "state": null,
+  "file": "ami-cerberus",
+  "shape": "sc inc repeat times"
+ },
+ {
+  "label": 6,
+  "body": "(4 sc, inc) repeat 6 times (36)",
+  "computed": 3,
+  "declared": 36,
+  "state": null,
+  "file": "ami-cerberus",
+  "shape": "sc inc repeat times"
+ },
+ {
+  "label": 11,
+  "body": "5 sc, 1 bobble, 7 sc, 1 bobble, 10 sc, 1 bobble, 7 sc, 1 bobble, 3 sc (36)",
+  "computed": 5,
+  "declared": 36,
+  "state": null,
+  "file": "ami-cerberus",
+  "shape": "sc bobble sc bobble sc bobble sc bobble sc"
+ },
+ {
+  "label": 15,
+  "body": "(4 sc, dec) repeat 6 times (30)",
+  "computed": 2,
+  "declared": 30,
+  "state": null,
+  "file": "ami-cerberus",
+  "shape": "sc dec repeat times"
+ },
+ {
+  "label": 17,
+  "body": "(3 sc, dec) repeat 6 times (24)",
+  "computed": 2,
+  "declared": 24,
+  "state": null,
+  "file": "ami-cerberus",
+  "shape": "sc dec repeat times"
+ },
+ {
+  "label": 19,
+  "body": "(2 sc, dec) repeat 6 times (18)",
+  "computed": 2,
+  "declared": 18,
+  "state": null,
+  "file": "ami-cerberus",
+  "shape": "sc dec repeat times"
+ },
+ {
+  "label": 11,
+  "body": "9 sc, 1 sc, inc repeat 6 times, 9 sc. (36)",
+  "computed": 72,
+  "declared": 36,
+  "state": null,
+  "file": "ami-dachshund",
+  "shape": "sc sc inc repeat times sc"
+ },
+ {
+  "label": 12,
+  "body": "sc in each st around. (36)",
+  "computed": 72,
+  "declared": 36,
+  "state": null,
+  "file": "ami-dachshund",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 13,
+  "body": "sc in each st around. (36)",
+  "computed": 72,
+  "declared": 36,
+  "state": null,
+  "file": "ami-dachshund",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 14,
+  "body": "sc in each st around. (36)",
+  "computed": 72,
+  "declared": 36,
+  "state": null,
+  "file": "ami-dachshund",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 15,
+  "body": "sc in each st around. (36)",
+  "computed": 72,
+  "declared": 36,
+  "state": null,
+  "file": "ami-dachshund",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 9,
+  "body": "(2 sc, inc) x 6. (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 10,
+  "body": "(3 sc, inc) x 6. (30)",
+  "computed": 18,
+  "declared": 30,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 11,
+  "body": "(4 sc, inc) x 6. (36)",
+  "computed": 18,
+  "declared": 36,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 12,
+  "body": "(5 sc, inc) x 6. (42)",
+  "computed": 18,
+  "declared": 42,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 13,
+  "body": "42 sc in each round. (42)",
+  "computed": 18,
+  "declared": 42,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc in each round"
+ },
+ {
+  "label": 14,
+  "body": "42 sc in each round. (42)",
+  "computed": 18,
+  "declared": 42,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc in each round"
+ },
+ {
+  "label": 15,
+  "body": "42 sc in each round. (42)",
+  "computed": 18,
+  "declared": 42,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc in each round"
+ },
+ {
+  "label": 16,
+  "body": "42 sc in each round. (42)",
+  "computed": 18,
+  "declared": 42,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc in each round"
+ },
+ {
+  "label": 17,
+  "body": "42 sc in each round. (42)",
+  "computed": 18,
+  "declared": 42,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc in each round"
+ },
+ {
+  "label": 18,
+  "body": "42 sc in each round. (42)",
+  "computed": 18,
+  "declared": 42,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc in each round"
+ },
+ {
+  "label": 19,
+  "body": "(5 sc, dec) x 6. (36)",
+  "computed": 12,
+  "declared": 36,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 20,
+  "body": "(4 sc, dec) x 6. (30)",
+  "computed": 12,
+  "declared": 30,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 21,
+  "body": "(3 sc, dec) x 6. (24)",
+  "computed": 12,
+  "declared": 24,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 22,
+  "body": "(2 sc, dec) x 6. (18)",
+  "computed": 12,
+  "declared": 18,
+  "state": null,
+  "file": "ami-kangaroo",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 4,
+  "body": "(2 sc, inc) x 6 (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 5,
+  "body": "(3 sc, inc) x 6 (30)",
+  "computed": 18,
+  "declared": 30,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 6,
+  "body": "(4 sc, inc) x 6 (36)",
+  "computed": 18,
+  "declared": 36,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 7,
+  "body": "(5 sc, inc) x 6 (42)",
+  "computed": 18,
+  "declared": 42,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 8,
+  "body": "(6 sc, inc) x 6 (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 9,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 10,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 11,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 12,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 13,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 14,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 15,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 16,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 17,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 18,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 19,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 20,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 21,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 22,
+  "body": "sc in each st around (48)",
+  "computed": 18,
+  "declared": 48,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 23,
+  "body": "(6 sc, dec) x 6 (42)",
+  "computed": 12,
+  "declared": 42,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 24,
+  "body": "sc in each st around (42)",
+  "computed": 12,
+  "declared": 42,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 25,
+  "body": "(5 sc, dec) x 6 (36)",
+  "computed": 12,
+  "declared": 36,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 26,
+  "body": "sc in each st around (36)",
+  "computed": 12,
+  "declared": 36,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 27,
+  "body": "(4 sc, dec) x 6 (30)",
+  "computed": 12,
+  "declared": 30,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 28,
+  "body": "(3 sc, dec) x 6 (24)",
+  "computed": 12,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 29,
+  "body": "(2 sc, dec) x 6 (18)",
+  "computed": 12,
+  "declared": 18,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 4,
+  "body": "(2 sc, inc) x 6 (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 5,
+  "body": "ch 1, turn, dec, sc in next 6 sts, dec (8)",
+  "computed": 3,
+  "declared": 8,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "ch turn dec sc in next sts dec"
+ },
+ {
+  "label": 6,
+  "body": "ch 1, turn, dec, sc in next 4 sts, dec (6)",
+  "computed": 3,
+  "declared": 6,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "ch turn dec sc in next sts dec"
+ },
+ {
+  "label": 4,
+  "body": "(2 sc, inc) x 6 (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc inc x"
+ },
+ {
+  "label": 5,
+  "body": "sc in each st around (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 6,
+  "body": "sc in each st around (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 7,
+  "body": "sc in each st around (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 8,
+  "body": "sc in each st around (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 9,
+  "body": "sc in each st around (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 10,
+  "body": "sc in each st around (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 11,
+  "body": "sc in each st around (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 12,
+  "body": "sc in each st around (24)",
+  "computed": 18,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 13,
+  "body": "(2 sc, dec) x 6 (18)",
+  "computed": 12,
+  "declared": 18,
+  "state": null,
+  "file": "ami-owl",
+  "shape": "sc dec x"
+ },
+ {
+  "label": 4,
+  "body": "(*single crochet in next stitch, increase*, repeat from* to* 3 times, single crochet in each of next 3 stitches), repeat twice (24 stitches)",
+  "computed": 0,
+  "declared": 24,
+  "state": null,
+  "file": "ami-owl2",
+  "shape": "single crochet in next stitch increase repeat from to times "
+ },
+ {
+  "label": 4,
+  "body": "sc, inc, 2 sc, inc repeat 8 times, sc. (36)",
+  "computed": 56,
+  "declared": 36,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc inc sc inc repeat times sc"
+ },
+ {
+  "label": 5,
+  "body": "sc in each st around. (36)",
+  "computed": 56,
+  "declared": 36,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 7,
+  "body": "3 sc, inc, 6 sc, inc repeat 5 times, 3 sc. (48)",
+  "computed": 65,
+  "declared": 48,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc inc sc inc repeat times sc"
+ },
+ {
+  "label": 9,
+  "body": "3 sc, inc, 6 sc, inc repeat 7 times. (64)",
+  "computed": 91,
+  "declared": 64,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc inc sc inc repeat times"
+ },
+ {
+  "label": 18,
+  "body": "Working in FLO: inc, sc repeat 10 times, inc. (32)",
+  "computed": 30,
+  "declared": 32,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "working in flo inc sc repeat times inc"
+ },
+ {
+  "label": 19,
+  "body": "sc in each st around. (32)",
+  "computed": 30,
+  "declared": 32,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 20,
+  "body": "sc in each st around. (32)",
+  "computed": 30,
+  "declared": 32,
+  "state": null,
+  "file": "ami-pumpkin-hat",
+  "shape": "sc in each st around"
+ },
+ {
+  "label": 3,
+  "body": "Ch 3( counts as a dc here and throughout), (1 dc, ch 2, sc) into the first ch-2 space, (2dc, ch 2, sc) in each ch-2 space across until just one ch-2 space is left, (2dc, ch 2) in the last ch-2 space, 1 sc on top of beginning ch-3, turn.\u2014\u201323 (24) repeats",
+  "computed": 1,
+  "declared": 24,
+  "state": null,
+  "file": "gar-babycardigan",
+  "shape": "ch counts as a dc here and throughout dc ch sc into the firs"
+ },
+ {
+  "label": 3,
+  "body": "Ch 3( counts as a dc here and throughout), (1 dc, ch 2, sc) into the first ch-2 space, (2dc, ch 2, sc) in each ch-2 space across until just one ch-2 space is left, (2dc, ch 2) in the last ch-2 space, 1 sc on top of beginning ch-3, turn.\u2014\u201326 (27) repeats",
+  "computed": 1,
+  "declared": 27,
+  "state": null,
+  "file": "gar-babycardigan",
+  "shape": "ch counts as a dc here and throughout dc ch sc into the firs"
+ },
+ {
+  "label": 1,
+  "body": "Sl st to the base of the armhole, ch 2 (not counted as a st), 1 dc2tog in next ch-space and first st as shown in pic 7 above, 1 dc in next 22(24) sts, 1 dc2tog across last st and next ch-space, sl st to the first dc, turn.\u2014\u2014\u201324(26) dc",
+  "computed": 1,
+  "declared": 26,
+  "state": null,
+  "file": "gar-babycardigan",
+  "shape": "sl st to the base of the armhole ch not counted as a st dc t"
+ },
+ {
+  "label": 3,
+  "body": "Ch 3( counts as a dc here and throughout), (1 dc, ch 2, sc) into the first ch-2 space, (2dc, ch 2, sc) in each ch-2 space across until just one ch-2 space is left, (2dc, ch 2) in the last ch-2 space, 1 sc on top of beginning ch-3, turn.\u2014\u201330 (32) repeats",
+  "computed": 1,
+  "declared": 32,
+  "state": null,
+  "file": "gar-babycardigan",
+  "shape": "ch counts as a dc here and throughout dc ch sc into the firs"
+ },
+ {
+  "label": 1,
+  "body": "Sl st to the base of the armhole, ch 2( not counted as a st), 1 dc2tog in next ch-space and first st as shown in pic 10 above, 1 dc in next 25(27) sts, 1 dc2tog across last st and next ch-space, sl st to first dc, turn.\u2014\u2014\u201327(29) dc",
+  "computed": 1,
+  "declared": 29,
+  "state": null,
+  "file": "gar-babycardigan",
+  "shape": "sl st to the base of the armhole ch not counted as a st dc t"
+ },
+ {
+  "label": 1,
+  "body": "SC in 2nd CH from hook and in each CH to end. (45 sts)",
+  "computed": 1,
+  "declared": 45,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "sc in nd ch from hook and in each ch to end sts"
+ },
+ {
+  "label": 2,
+  "body": "CH 2, 1 DC in each of the next 7 STs, 3 DC in next sts, 1 DC in each of the next 6 sts, 3 DC in next st, 1 DC in each of the next 15 sts, 3 DC in next sts, 1 DC in each of the next 6 sts, 3 DC in next sts, 1 DC in each of the last 7 sts. (53 sts)",
+  "computed": 17,
+  "declared": 53,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the next sts dc in next sts dc in each of t"
+ },
+ {
+  "label": 5,
+  "body": "CH 1, 1 sc in first 10 sts, 3 sc in next st, sc in next 12 sts, 3 sc in next st, sc in next 21 sts, 3 sc in next st, sc in next 12 sts, 3 sc in next st, sc in last 10 sts. (77 sts)",
+  "computed": 17,
+  "declared": 77,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch sc in first sts sc in next st sc in next sts sc in next s"
+ },
+ {
+  "label": 6,
+  "body": "Ch 2, 1 dc in each of the first 11 sts, 3 dc in next st, 1 dc in each of the next 14 sts, 3 dc in next st, 1 dc in each of the next 23 sts, 3 dc in next st, 1 dc in each of the next 14 sts, 3 dc in next st, 1 dc in each of the last 11 sts. (85 sts)",
+  "computed": 30,
+  "declared": 85,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+ },
+ {
+  "label": 8,
+  "body": "CH 2, 1 DC in each of the next 13 sts, 3 DC in next sts, 1 DC in each of the next 18 sts, 3 DC in next st, 1 DC in each of the next 27 sts, 3 DC in next sts, 1 DC in each of the next 18 sts, 3 DC in next sts, 1 DC in each of the last 13 sts. (101sts)",
+  "computed": 23,
+  "declared": 101,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the next sts dc in next sts dc in each of t"
+ },
+ {
+  "label": 9,
+  "body": "Ch 1, 1 sc in each of the first 14 sts, 3 sc in next st, sc in next 20 sts, 3 sc in next st, sc in next 29 sts, 3 sc in next st, sc in next 20 sts, 3 sc in next st, sc in last 14 sts. (109 sts)",
+  "computed": 17,
+  "declared": 109,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch sc in each of the first sts sc in next st sc in next sts "
+ },
+ {
+  "label": 2,
+  "body": "Ch 2, dc in each of the first 9 sts, 3 dc in next st, dc in each of the next 7 sts, 3 dc in next st, dc in each of the next 17 sts, 3 dc in next st, dc in each of the next 7 sts, 3 dc in next st, dc in each of the last 9 sts. (61 sts)",
+  "computed": 17,
+  "declared": 61,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+ },
+ {
+  "label": 3,
+  "body": "Ch 1, sc in each of the first 10 sts, 3 sc in next st, sc in each of the next 9 sts, 3 sc in next st, sc in each of the next 19 sts, 3 sc in next st, sc in each of the next 9 sts, 3 sc in next st, sc in each of the last 10 sts. (69 sts)",
+  "computed": 17,
+  "declared": 69,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
+ },
+ {
+  "label": 4,
+  "body": "Ch 2, dc in each of the first 11 sts, 3 dc in next st, dc in each of the next 11 sts, 3 dc in next st, dc in each of the next 21 sts, 3 dc in next st, dc in each of the next 11 sts, 3 dc in next st, dc in each of the last 11 sts. (77 sts)",
+  "computed": 17,
+  "declared": 77,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+ },
+ {
+  "label": 5,
+  "body": "Ch 1, sc in each of the first 12 sts, 3 sc in next st, sc in each of the next 13 sts, 3 sc in next st, sc in each of the next 23 sts, 3 sc in next st, sc in each of the next 13 sts, 3 sc in next st, sc in each of the last 12 sts. (85 sts)",
+  "computed": 17,
+  "declared": 85,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
+ },
+ {
+  "label": 6,
+  "body": "Ch 2, dc in each of the first 13 sts, 3 dc in next st, dc in each of the next 15 sts, 3 dc in next st, dc in each of the next 25 sts, 3 dc in next st, dc in each of the next 15 sts, 3 dc in next st, dc in each of the last 13 sts. (93 sts)",
+  "computed": 17,
+  "declared": 93,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+ },
+ {
+  "label": 7,
+  "body": "Ch 1, sc in each of the first 14 sts, 3 sc in next st, sc in each of the next 17 sts, 3 sc in next st, sc in each of the next 27 sts, 3 sc in next st, sc in each of the next 17 sts, 3 sc in next st, sc in each of the last 14 sts. (101 sts)",
+  "computed": 17,
+  "declared": 101,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
+ },
+ {
+  "label": 8,
+  "body": "Ch 2, dc in each of the first 15 sts, 3 dc in next st, dc in each of the next 19 sts, 3 dc in next st, dc in each of the next 29 sts, 3 dc in next st, dc in each of the next 19 sts, 3 dc in next st, dc in each of the last 15 sts. (109 sts)",
+  "computed": 17,
+  "declared": 109,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+ },
+ {
+  "label": 9,
+  "body": "Ch 1, sc in each of the first 16 sts, 3 sc in next st, sc in each of the next 21 sts, 3 sc in next st, sc in each of the next 31 sts, 3 sc in next st, sc in each of the next 21 sts, 3 sc in next st, sc in each of the last 16 sts. (117 sts)",
+  "computed": 17,
+  "declared": 117,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
+ },
+ {
+  "label": 10,
+  "body": "Ch 2, dc in each of the first 17 sts, 3 dc in next st, dc in each of the next 23 sts, 3 dc in next st, dc in each of the next 33 sts, 3 dc in next st, dc in each of the next 23 sts, 3 dc in next st, dc in each of the last 17 sts. (125 sts)",
+  "computed": 17,
+  "declared": 125,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+ },
+ {
+  "label": 11,
+  "body": "Ch 1, sc in each of the first 18 sts, 3 sc in next st, sc in each of the next 25 sts, 3 sc in next st, sc in each of the next 35 sts, 3 sc in next st, sc in each of the next 25 sts, 3 sc in next st, sc in each of the last 18 sts. (133 sts)",
+  "computed": 17,
+  "declared": 133,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch sc in each of the first sts sc in next st sc in each of t"
+ },
+ {
+  "label": 12,
+  "body": "Ch 2, dc in each of the first 19 sts, 3 dc in next st, dc in each of the next 27 sts, 3 dc in next st, dc in each of the next 37 sts, 3 dc in next st, dc in each of the next 27 sts, 3 dc in next st, dc in each of the last 19 sts. (141 sts)",
+  "computed": 17,
+  "declared": 141,
+  "state": null,
+  "file": "gar-babyjacket",
+  "shape": "ch dc in each of the first sts dc in next st dc in each of t"
+ }
+]

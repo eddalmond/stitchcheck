@@ -1,0 +1,49 @@
+Row 1: ch 4, 2 dc in 4th ch from the hook, turn.
+Row 2: ch 6, 2 dc in first st, dc in beg ch 3 top, turn.
+Row 3: ch 3, (2 dc, ch 3, 1 dc) in ch-6 sp, turn.
+Row 4: ch 3, (1 dc, ch 3, 2 dc) in ch-3 space, dc in beg ch 3 top, turn.
+Row 5: ch 3, shell (see special stitch) in next ch-3 space, dc in beg ch 3 top, turn.
+Row 6: ch 6, 2 dc in first st, shell in next ch-3 space of shell, dc in beg ch 3 top, turn.
+Row 7: ch 3, shell in next ch-3 space of shell, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 8: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, shell in next ch-3 space of shell, dc in beg ch 3 top, turn.
+Row 9: ch 3, [shell in next ch-3 space of shell] 2 times, dc in beg ch 3 top, turn.
+Row 10: ch 6, 2 dc in first st, ch 2, [shell in next ch-3 space of shell] 2 times, dc in beg ch 3 top, turn.
+Row 11: ch 3, [shell in next ch-3 space of shell] 2 times, ch 2, (2dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 12: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, ch 2, [shell in next ch-3 space of shell] 2 times, dc in beg ch 3 top, turn.
+Row 13: ch 3, [shell in next ch-3 space of shell] 2 times, ch 2, shell in next ch-3 space, dc in beg ch 3, turn.
+Row 14: ch 6, 2 dc in first st, shell in next ch-3 space of shell, ch 2, [shell in next ch-3 space of shell] 2 times, dc in beg ch 3 top, turn.
+Row 15: ch 3, [shell in next ch-3 space of shell] 2 times, ch 2, shell in next ch-3 space of shell, (2 dc, ch 3, dc) in beg ch-6 sp.
+Row 16: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, shell in next ch-3 space of shell, ch 2, [shell in next ch-3 space of shell] 2 times, dc in beg ch 3 top, turn.
+Row 17: ch 3, [shell in next ch-3 space of shell] 2 times, ch 2, [shell in next ch-3 space of shell] 2 times, dc in beg ch 3 top, turn.
+Row 18: ch 6, 2 dc in first st, *[shell in next ch-3 space of shell] 2 times, ch 2; repeat * to across until the last shell of the row, do not crochet ch 2 after the last shell, dc in beg ch 3 top, turn.
+Row 19: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 2; repeat * to across until the last shell of the row, after crocheting ch 2 in repeat section, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 20: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, *ch 2, [shell in next ch-3 space of shell] 2 times; repeat * to across until the last shell of the row, do not crochet ch 2 after last shell, dc in beg ch 3 top, turn.
+Row 21: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 2; repeat * to across until the last shell of the row, after crocheting ch 2 in repeat section, shell in last ch-3 space, dc in beg ch 3 top, turn.
+Row 22: ch 6, 2 dc in first st, shell in next ch-3 space of shell, *ch 2, [shell in next ch-3 space of shell] 2 times; repeat * to across until the last shell of the row, do not crochet ch 2 after the last shell, dc in beg ch 3 top, turn.
+Row 23: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 2; repeat * to across until the last shell of the row, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 24: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, shell in next ch-3 space of shell, *ch 2, [shell in next ch-3 space of shell] 2 times; repeat * to across until last shell of the row, do not crochet ch 2 after last shell, dc in beg ch 3 top, turn.
+Row 25: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 2; repeat * to across until the last shell of the row, shell in last ch-3 space, dc in beg ch 3 top, turn.
+Row 42: ch 6, 2 dc in first st, *[shell in next ch-3 space of shell] 2 times, ch 3; repeat * to across until the last shell of the row, do not crochet ch 3 after the last shell, dc in beg ch 3 top, turn.
+Row 43: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 3; repeat * to across until the last shell of the row, after crocheting ch 3 in repeat section, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 44: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, *ch 3, [shell in next ch-3 space of shell] 2 times; repeat * to across until last shell of the row, do not crochet ch 3 after the last shell, dc in beg ch 3 top, turn.
+Row 45: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 3; repeat * to across until the last shell of the row, after crocheting ch 3 in repeat section, shell in last ch-3 space, dc in beg ch 3 top, turn.
+Row 46: ch 6, 2 dc in first st, shell in next ch-3 space of shell, *ch 3, [shell in next ch-3 space of shell] 2 times,; repeat * to across until the last shell of the row, do not crochet ch 3 after the last shell, dc in beg ch 3 top, turn.
+Row 47: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 3; repeat * to across until the last shell of the row, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 48: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, shell in next ch-3 space of shell, *ch 3, [shell in next ch-3 space of shell] 2 times; repeat * to across until last shell of the row, do not crochet ch 3 after last shell, dc in beg ch 3 top, turn.
+Row 49: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 3; repeat * to across until the last shell of the row, shell in last ch-3 space, dc in beg ch 3 top, turn.
+Row 66: ch 6, 2 dc in first st, *[shell in next ch-3 space of shell] 2 times, ch 4; repeat * to across until the last shell of the row, do not crochet ch 4 after the last shell, dc in beg ch 3 top, turn.
+Row 67: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 4; repeat * to across until the last shell of the row, after crocheting ch 4 in repeat section, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 68: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, *ch 4, [shell in next ch-3 space of shell] 2 times; repeat * to across until the last shell of the row, do not crochet ch 4 after the last shell, dc in beg ch 3 top, turn.
+Row 69: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 4; repeat * to across until the last shell of the row, after crocheting ch 4 in repeat section, shell in last ch-3 space, dc in beg ch 3 top, turn.
+Row 70: ch 6, 2 dc in first st, shell in next ch-3 space of shell, *ch 4, [shell in next ch-3 space of shell] 2 times; repeat * to across until the last shell of the row, do not crochet ch 4 after the last shell, dc in beg ch 3 top, turn.
+Row 71: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 4; repeat * to across until the last shell of the row, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 72: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, shell in next ch-3 space of shell, *ch 4, [shell in next ch-3 space of shell] 2 times; repeat * to across until last shell of the row, do not crochet ch 4 after last shell, dc in beg ch 3 top, turn.
+Row 73: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 4; repeat * to across until the last shell of the row, shell in last ch-3 space, dc in beg ch 3 top, turn.
+Row 90: ch 6, 2 dc in first st, *[shell in next ch-3 space of shell] 2 times, ch 5; repeat * to across until the last shell of the row, do not crochet ch 5 after last shell, dc in beg ch 3 top, turn.
+Row 91: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 5; repeat * to across until the last shell of the row, after crocheting ch 5 in repeat section, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 92: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, *ch 5, [shell in next ch-3 space of shell] 2 times; repeat * to across until the last shell of the row, do not crochet ch 5 after last shell, dc in beg ch 3 top, turn.
+Row 93: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 5; repeat * to across until the last shell of the row, after crocheting ch 5 in repeat section, shell in last ch-3 space, dc in beg ch 3 top, turn.
+Row 94: ch 6, 2 dc in first st, shell in next ch-3 space of shell, *ch 5, [shell in next ch-3 space of shell] 2 times; repeat * to across until the last shell of the row, do not crochet ch 5 after last shell, dc in beg ch 3 top, turn.
+Row 95: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 5; repeat * to across until the last shell of the row, (2 dc, ch 3, 1 dc) in beg ch-6 sp, turn.
+Row 96: ch 3, (1 dc, ch 3, 2 dc) in first ch-3 space, shell in next ch-3 space of shell, *ch 5, [shell in next ch-3 space of shell] 2 times; repeat * to across until last shell of the row, do not crochet ch 5 after last shell, dc in beg ch 3 top, turn.
+Row 97: ch 3, *[shell in next ch-3 space of shell] 2 times, ch 5; repeat * to across until the last shell of the row, shell in last ch-3 space, dc in beg ch 3 top, turn.

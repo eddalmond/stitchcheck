@@ -1,0 +1,652 @@
+[
+ {
+  "label": "ami-alpaca",
+  "text_rows": 19,
+  "counted_lines": 14,
+  "parsed": 34,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 14,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-bat",
+  "text_rows": 13,
+  "counted_lines": 13,
+  "parsed": 20,
+  "comparable": 11,
+  "agree": 11,
+  "disagree": 0,
+  "unchecked": 9,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-bear",
+  "text_rows": 14,
+  "counted_lines": 14,
+  "parsed": 18,
+  "comparable": 18,
+  "agree": 18,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-bunny",
+  "text_rows": 47,
+  "counted_lines": 44,
+  "parsed": 72,
+  "comparable": 63,
+  "agree": 47,
+  "disagree": 16,
+  "unchecked": 0,
+  "disagree_rows": [
+   {
+    "row": 5,
+    "computed": 4,
+    "declared": 26
+   },
+   {
+    "row": 6,
+    "computed": 4,
+    "declared": 26
+   },
+   {
+    "row": 7,
+    "computed": 4,
+    "declared": 26
+   },
+   {
+    "row": 8,
+    "computed": 2,
+    "declared": 24
+   },
+   {
+    "row": 5,
+    "computed": 2,
+    "declared": 6
+   },
+   {
+    "row": 4,
+    "computed": 9,
+    "declared": 12
+   },
+   {
+    "row": 5,
+    "computed": 9,
+    "declared": 15
+   },
+   {
+    "row": 6,
+    "computed": 9,
+    "declared": 15
+   }
+  ]
+ },
+ {
+  "label": "ami-cerberus",
+  "text_rows": 15,
+  "counted_lines": 15,
+  "parsed": 20,
+  "comparable": 10,
+  "agree": 2,
+  "disagree": 8,
+  "unchecked": 10,
+  "disagree_rows": [
+   {
+    "row": 3,
+    "computed": 3,
+    "declared": 18
+   },
+   {
+    "row": 4,
+    "computed": 3,
+    "declared": 24
+   },
+   {
+    "row": 5,
+    "computed": 3,
+    "declared": 30
+   },
+   {
+    "row": 6,
+    "computed": 3,
+    "declared": 36
+   },
+   {
+    "row": 11,
+    "computed": 5,
+    "declared": 36
+   },
+   {
+    "row": 15,
+    "computed": 2,
+    "declared": 30
+   },
+   {
+    "row": 17,
+    "computed": 2,
+    "declared": 24
+   },
+   {
+    "row": 19,
+    "computed": 2,
+    "declared": 18
+   }
+  ]
+ },
+ {
+  "label": "ami-chestnut",
+  "text_rows": 18,
+  "counted_lines": 17,
+  "parsed": 18,
+  "comparable": 1,
+  "agree": 1,
+  "disagree": 0,
+  "unchecked": 16,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-dachshund",
+  "text_rows": 18,
+  "counted_lines": 18,
+  "parsed": 21,
+  "comparable": 21,
+  "agree": 16,
+  "disagree": 5,
+  "unchecked": 0,
+  "disagree_rows": [
+   {
+    "row": 11,
+    "computed": 72,
+    "declared": 36
+   },
+   {
+    "row": 12,
+    "computed": 72,
+    "declared": 36
+   },
+   {
+    "row": 13,
+    "computed": 72,
+    "declared": 36
+   },
+   {
+    "row": 14,
+    "computed": 72,
+    "declared": 36
+   },
+   {
+    "row": 15,
+    "computed": 72,
+    "declared": 36
+   }
+  ]
+ },
+ {
+  "label": "ami-dinosaur-daily",
+  "text_rows": 7,
+  "counted_lines": 0,
+  "parsed": 0,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-dinosaur-soft",
+  "text_rows": 11,
+  "counted_lines": 0,
+  "parsed": 14,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-dragon-cozy",
+  "text_rows": 14,
+  "counted_lines": 14,
+  "parsed": 21,
+  "comparable": 21,
+  "agree": 21,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-eevee",
+  "text_rows": 55,
+  "counted_lines": 0,
+  "parsed": 61,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-fennec",
+  "text_rows": 41,
+  "counted_lines": 41,
+  "parsed": 67,
+  "comparable": 12,
+  "agree": 12,
+  "disagree": 0,
+  "unchecked": 55,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-fox",
+  "text_rows": 12,
+  "counted_lines": 0,
+  "parsed": 19,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-kangaroo",
+  "text_rows": 16,
+  "counted_lines": 16,
+  "parsed": 24,
+  "comparable": 23,
+  "agree": 23,
+  "disagree": 0,
+  "unchecked": 1,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-kitty",
+  "text_rows": 4,
+  "counted_lines": 4,
+  "parsed": 0,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-koala",
+  "text_rows": 16,
+  "counted_lines": 16,
+  "parsed": 31,
+  "comparable": 1,
+  "agree": 1,
+  "disagree": 0,
+  "unchecked": 30,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-nosew-octopus",
+  "text_rows": 6,
+  "counted_lines": 5,
+  "parsed": 8,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 5,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-octopus",
+  "text_rows": 8,
+  "counted_lines": 0,
+  "parsed": 4,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-owl",
+  "text_rows": 46,
+  "counted_lines": 46,
+  "parsed": 71,
+  "comparable": 71,
+  "agree": 69,
+  "disagree": 2,
+  "unchecked": 0,
+  "disagree_rows": [
+   {
+    "row": 5,
+    "computed": 3,
+    "declared": 8
+   },
+   {
+    "row": 6,
+    "computed": 3,
+    "declared": 6
+   }
+  ]
+ },
+ {
+  "label": "ami-owl2",
+  "text_rows": 80,
+  "counted_lines": 42,
+  "parsed": 109,
+  "comparable": 1,
+  "agree": 0,
+  "disagree": 1,
+  "unchecked": 41,
+  "disagree_rows": [
+   {
+    "row": 4,
+    "computed": 0,
+    "declared": 24
+   }
+  ]
+ },
+ {
+  "label": "ami-panda",
+  "text_rows": 20,
+  "counted_lines": 13,
+  "parsed": 25,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 13,
+  "disagree_rows": []
+ },
+ {
+  "label": "ami-pumpkin-hat",
+  "text_rows": 41,
+  "counted_lines": 41,
+  "parsed": 61,
+  "comparable": 60,
+  "agree": 33,
+  "disagree": 27,
+  "unchecked": 1,
+  "disagree_rows": [
+   {
+    "row": 4,
+    "computed": 56,
+    "declared": 36
+   },
+   {
+    "row": 5,
+    "computed": 56,
+    "declared": 36
+   },
+   {
+    "row": 6,
+    "computed": 63,
+    "declared": 42
+   },
+   {
+    "row": 7,
+    "computed": 65,
+    "declared": 48
+   },
+   {
+    "row": 8,
+    "computed": 77,
+    "declared": 56
+   },
+   {
+    "row": 9,
+    "computed": 91,
+    "declared": 64
+   },
+   {
+    "row": 10,
+    "computed": 99,
+    "declared": 72
+   },
+   {
+    "row": 11,
+    "computed": 99,
+    "declared": 72
+   }
+  ]
+ },
+ {
+  "label": "gar-babycardigan",
+  "text_rows": 74,
+  "counted_lines": 10,
+  "parsed": 74,
+  "comparable": 5,
+  "agree": 0,
+  "disagree": 5,
+  "unchecked": 3,
+  "disagree_rows": [
+   {
+    "row": 3,
+    "computed": 1,
+    "declared": 24
+   },
+   {
+    "row": 3,
+    "computed": 1,
+    "declared": 27
+   },
+   {
+    "row": 1,
+    "computed": 1,
+    "declared": 26
+   },
+   {
+    "row": 3,
+    "computed": 1,
+    "declared": 32
+   },
+   {
+    "row": 1,
+    "computed": 1,
+    "declared": 29
+   }
+  ]
+ },
+ {
+  "label": "gar-babyhoodie",
+  "text_rows": 67,
+  "counted_lines": 0,
+  "parsed": 51,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "gar-babyjacket",
+  "text_rows": 64,
+  "counted_lines": 32,
+  "parsed": 87,
+  "comparable": 17,
+  "agree": 0,
+  "disagree": 17,
+  "unchecked": 25,
+  "disagree_rows": [
+   {
+    "row": 1,
+    "computed": 1,
+    "declared": 45
+   },
+   {
+    "row": 2,
+    "computed": 17,
+    "declared": 53
+   },
+   {
+    "row": 5,
+    "computed": 17,
+    "declared": 77
+   },
+   {
+    "row": 6,
+    "computed": 30,
+    "declared": 85
+   },
+   {
+    "row": 8,
+    "computed": 23,
+    "declared": 101
+   },
+   {
+    "row": 9,
+    "computed": 17,
+    "declared": 109
+   },
+   {
+    "row": 2,
+    "computed": 17,
+    "declared": 61
+   },
+   {
+    "row": 3,
+    "computed": 17,
+    "declared": 69
+   }
+  ]
+ },
+ {
+  "label": "gar-evangeline",
+  "text_rows": 20,
+  "counted_lines": 0,
+  "parsed": 0,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "gar-fall-jacket",
+  "text_rows": 4,
+  "counted_lines": 0,
+  "parsed": 4,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "gar-flared",
+  "text_rows": 7,
+  "counted_lines": 0,
+  "parsed": 7,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "hat-earflap",
+  "text_rows": 325,
+  "counted_lines": 0,
+  "parsed": 314,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "hat-highland",
+  "text_rows": 10,
+  "counted_lines": 0,
+  "parsed": 10,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "hat-simple-worsted",
+  "text_rows": 22,
+  "counted_lines": 6,
+  "parsed": 22,
+  "comparable": 6,
+  "agree": 2,
+  "disagree": 4,
+  "unchecked": 0,
+  "disagree_rows": [
+   {
+    "row": 3,
+    "computed": 24,
+    "declared": 36
+   },
+   {
+    "row": 4,
+    "computed": 24,
+    "declared": 48
+   },
+   {
+    "row": 5,
+    "computed": 24,
+    "declared": 60
+   },
+   {
+    "row": 6,
+    "computed": 24,
+    "declared": 72
+   }
+  ]
+ },
+ {
+  "label": "sh-heart-lace",
+  "text_rows": 16,
+  "counted_lines": 0,
+  "parsed": 16,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "sh-shell-lace",
+  "text_rows": 49,
+  "counted_lines": 0,
+  "parsed": 49,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "sh-tendril",
+  "text_rows": 12,
+  "counted_lines": 0,
+  "parsed": 12,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "sq-basic",
+  "text_rows": 5,
+  "counted_lines": 0,
+  "parsed": 5,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
+  "label": "sq-hearts",
+  "text_rows": 5,
+  "counted_lines": 0,
+  "parsed": 5,
+  "comparable": 0,
+  "agree": 0,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ }
+]

@@ -1,0 +1,22 @@
+Round 1: *k10, k2tog* around (88 -> 80)
+Round 2: Knit all sts
+Round 3: *k9, k2tog* around (80 -> 72)
+Round 4: Knit all sts
+Round 5: *k8, k2tog* around (72 -> 64)
+Round 6: Knit all sts
+Round 7: *k7, k2tog* around (64 -> 56)
+Round 8: Knit all sts
+Round 9: *k6, k2tog* around (56 -> 48)
+Round 10: Knit all sts
+Round 11: *k5, k2tog* around (48 -> 40)
+Round 12: Knit all sts
+Round 13: *k4, k2tog* around (40 -> 32)
+Round 14: *k3, k2tog* around (32 -> 24)
+Round 15: *k2, k2tog* around (24 -> 16)
+Round 16: *k1, k2tog* around (16 -> 8)
+Round 1: Make a magic ring, 12 HDC into ring (12)
+Round 2: 2 HDC in each stitch around (24)
+Round 3: *2 HDC in next st, HDC in next st* repeat around (36)
+Round 4: *2 HDC in next st, HDC in next 2 sts* repeat around (48)
+Round 5: *2 HDC, HDC x3* repeat around (60)
+Round 6: *2 HDC, HDC x4* repeat around (72)

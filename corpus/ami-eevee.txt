@@ -1,0 +1,55 @@
+R5: ch, [1 sc, sc inc] x 6, sl st
+R1: 6 sc
+R2: 6 inc
+R3: [sc, inc] x 6
+R4: [2 sc, inc] x 6
+R5: [3 sc, inc] x 6
+R6-7: 30 sc
+R8: 3 inc, 10 sc, 3 inc, 14 sc
+R9: 36 sc
+R10: [4 sc, inc] x 6
+R11: [3 sc, dec] x 6
+R12: [2 sc, dec] x 6
+R13: [sc, dec] x 6
+R14: 6 dec
+R1: 6 sc
+R2: 6 inc
+R3: [sc, inc] x 6
+R4: [2 sc, inc] x 6
+R5-7: 24 sc
+R8: [2 sc, dec] x 6
+R9: 18 sc
+R10: [sc, dec] x 6
+R1: 6 sc
+R2: 6 sc
+R3: 6 inc
+R4-5: 12 sc
+R6: 6 dec
+R7: 6 sc
+R1: 3 sc
+R2: 3 sc
+R3: 3 inc
+R4: 6 sc
+R5: 2 inc, 2 sc, 2 inc
+R1: 6 sc
+R2: [sc, inc] x 3
+R3-4: 9 sc
+R5: 4 dec
+R1: 2 sc into 2nd chain from the hook, inc, 2 inc
+R2: [sc, inc] x 3
+R3: 9 sc
+R4: sc, 2 inc, sc, 2 dec, sc
+R5: 2 sc, 2 inc, sc, 2 dec
+R6: dec, sc, 2 inc, sc, 2 inc
+R1: 6 sc
+R2: 6 sc
+R3: 6 inc
+R4: [(brown) sc, (white) 3 sc] x 2, (brown) sc, (white) 2 sc, (brown) sc
+R5: (brown) 2 sc, (white) sc, [(brown) 3 sc, (white) sc] x 2, (brown) sc
+R6: [sc, inc] x 6 (brown)
+R7: [2 sc, inc] x 6
+R8-9: 24 sc
+R10: [2 sc, dec] x 6
+R11: [sc, dec] x 6
+R12: 6 dec
+R13: 6 sc

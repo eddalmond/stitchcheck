@@ -461,6 +461,15 @@
     // "Dec around" means one decrease over every pair: width halves, floored.
     // Both were being read as literal single stitches, which is why a correct
     // amigurumi head "failed" on rows 3, 5 and 7.
+    //
+    // The same idea is written many other ways, and all of them appear in real
+    // published patterns:
+    //   "inc in each st"      - increase in every stitch (double)
+    //   "inc every 2nd st"    - increase in every other stitch (+50%)
+    //   "inc every 3rd st"    - increase in every third stitch (+33%)
+    //   "dec every 3rd st"    - decrease every third stitch
+    // All were being read as ONE stitch, which under-counted entire patterns
+    // and produced large numbers of false failures on correct patterns.
     if (/\binc(?:rease)?s?\s+around\b/.test(text)) {
       if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
       return { produces: widthIn * 2, consumes: widthIn, understood: true, skipped: skipped };
@@ -468,6 +477,45 @@
     if (/\bdec(?:rease)?s?\s+around\b/.test(text)) {
       if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
       return { produces: Math.floor(widthIn / 2), consumes: widthIn, understood: true, skipped: skipped };
+    }
+
+    // "inc in each st" / "inc in every st" : double.
+    if (/\binc(?:rease)?s?\s+(?:in|into)\s+(?:each|every)\s+st\b/
+        .test(text) && /each/.test(text)) {
+      if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
+      return { produces: widthIn * 2, consumes: widthIn, understood: true, skipped: skipped };
+    }
+
+    // "inc every 2nd st" / "inc every 3rd st" / "inc in every 4th st":
+    // an increase is worked in one stitch out of every N, so the row grows by
+    // ceil(width / N) stitches.
+    var everyN = text.match(/\b(inc(?:rease)?|dec(?:rease)?)\w*\s+(?:in\s+)?every\s+(\d+)(?:st|nd|rd|th)\b/);
+    if (everyN && widthIn != null) {
+      var everyOp = /^inc/i.test(everyN[1]) ? 'inc' : 'dec';
+      var stride = +everyN[2];
+      if (stride > 0) {
+        if (everyOp === 'inc') {
+          var add = Math.ceil(widthIn / stride);
+          return { produces: widthIn + add, consumes: widthIn, understood: true, skipped: skipped };
+        }
+        var rem = Math.floor(widthIn / stride);
+        return { produces: widthIn - rem, consumes: widthIn, understood: true, skipped: skipped };
+      }
+    }
+
+    // --- "6 sc" / "12 dc" : a plain counted row.
+    //
+    // At the very start of a pattern (no previous row) this is the ONLY way to
+    // express width, and it was being read as a single bare stitch — so
+    // "Rnd 1: 6 sc (6)" computed 1 and every following round inherited a
+    // broken base. That one defect was responsible for ~36 corpus failures.
+    //
+    // Mid-pattern the same words can mean "work 6 sc" into the row below,
+    // which is also 6 produced; the prefix count is the output either way.
+    var countedRow = text.match(/^\s*(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/i);
+    if (countedRow && !/\bx\s*\d|repeat|times|each|every|in\b/i.test(text)) {
+      return { produces: +countedRow[1], consumes: +countedRow[1],
+               understood: true, skipped: skipped };
     }
 
     // --- "Sc in each st" / "dc across" : work the whole previous row.
@@ -492,7 +540,7 @@
     // ch across" — it contains the word "across" but it is a starting row with
     // no row beneath it, so the carry-forward rule has no width to carry and
     // wrongly reports the row as unreadable.
-    var chStart = text.match(/\bch\s+(\d+)\b/);
+    var chStart = text.match(/\bch\s+(\d+)\b/) || text.match(/\b(\d+)\s*ch\b/);
     if (chStart && /from hook|in each ch|into the (?:next )?ch|starting in/.test(text)) {
       // --- Ring start: "Ch 2, 6 sc in second ch from hook".
       //
@@ -530,11 +578,43 @@
       return { produces: made, consumes: 0, understood: made > 0, skipped: skipped };
     }
 
+    // --- "sc in each st around" / "sc in each round" / "sc in each stitch".
+    // "round" is offered as a synonym for "st" here because patterns written
+    // in the round say "sc in each round" when they mean one sc per stitch.
+    if (/\b(sc|dc|hdc|htr|tr)\b/.test(text)
+        && /\bin\s+(?:each|every)\s+(?:st|sts|stitch|stitches|round|rnd)\b/.test(text)) {
+      if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
+      return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
+    }
+
     if (/in each st|sc across|dc across|across\b/.test(text)) {
       if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
       return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
     }
 
+    // --- "5 rounds sc" / "2 rounds sc (30)" : a range of identical flat rounds.
+    // The count belongs to EACH round, not to the row as a whole, and the work
+    // is one stitch into each stitch below. Reading "5 rounds sc" as a single
+    // stitch made every even round of a rabbit or a bat look wrong.
+    var flatRounds = text.match(/^\s*(\d+)\s+rounds?\s+(sc|dc|hdc|htr|tr)\b/i);
+    if (flatRounds) {
+      if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
+      return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
+    }
+
+
+    // --- asterisk-delimited groups, normalised BEFORE the group counter runs.
+    //
+    // "* 1 INC, 1 SC, * repeat 6 times" is the third grouping style, after ()
+    // and []. It has to be converted to the bracketed form first, because the
+    // group counter below only understands brackets — doing it later (after
+    // the counter had already run) meant the row was still counted as a single
+    // pass.
+    text = text.replace(/\*\s*([^*]+?)\s*\*\s*(?:repeat\s*)?(?:(\d+)\s*times?|(?:x|\*)\s*(\d+))/gi,
+      function (whole, inner, n1, n2) {
+        var n = n1 || n2;
+        return n ? '[' + inner + '] x ' + n : whole;
+      });
 
     // --- bracketed repeat groups: "(sc, inc) x6" / "(sc 2, inc) x6"
     //
@@ -562,6 +642,20 @@
       // Bobbles first: "3dc-bo" contains "dc" and must be consumed as one
       // object before the bare-stitch scan counts the dc inside it.
       inner = inner.replace(/\b\d+\s*dc\s*-?\s*bo\b|\b(?:bo|pc|popcorn|bobble)\b/g, ' bo ');
+      // "sc x 3" means the same as "3 sc" — the count is postfix instead of
+      // prefix. Only the prefix form was recognised, so "[sc x 3, inc] x 6"
+      // computed 2 per repeat instead of 4 and under-counted whole patterns.
+      inner = inner.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(?:x|\*)\s*(\d+)\b/g,
+        function (_, op, n) { return (op + ' ').repeat(+n); });
+      // Prefix counts inside a group: "(2 sc, inc) x 6". The postfix form
+      // ("sc 2") was handled below but the prefix form — which is how most
+      // designers write it — fell through to the bare scan and counted as ONE
+      // stitch. Every growing round of an amigurumi is written this way, so
+      // this single omission made whole patterns look wrong.
+      inner = inner.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g,
+        function (_, n, op) {
+          gc += OPS[op].consumes * (+n); gp += OPS[op].produces * (+n); return ' ';
+        });
       inner = inner.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g, function (_, op, n) {
         gc += OPS[op].consumes * (+n); gp += OPS[op].produces * (+n); return ' ';
       });
@@ -646,10 +740,168 @@
     // A bare comma-separated stitch list with no repeat group. Each item is
     // worked once, and "inc N times" means N increases, not one.
 
+    // (asterisk groups were already normalised to brackets earlier in this
+    // function, before the group counter ran.)
+
+    // --- "repeat around" with no number: the repeat count is whatever fills
+    // the row. The designer means "keep going until you are back at the
+    // marker", so the segment repeats until the previous row's stitches run
+    // out. Resolved from the declared count where there is one, otherwise
+    // from the width below divided by the segment's consumption.
+    if (/\brep(?:eat)?\b[^.]*\baround\b/.test(text) && !/\d+\s*times?/.test(text)) {
+      var rSeg = text.split(/\brep(?:eat)?\b/)[0].replace(/,?\s*$/, '');
+      var rC = 0, rP = 0;
+      var rTxt = ' ' + rSeg + ' ';
+      rTxt = rTxt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g, function (_, n, op) {
+        rC += OPS[op].consumes * (+n); rP += OPS[op].produces * (+n); return ' ';
+      });
+      var rRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, rs;
+      while ((rs = rRe.exec(rTxt)) !== null) {
+        rC += OPS[rs[1]].consumes; rP += OPS[rs[1]].produces;
+      }
+      if (rC > 0 && rP > 0 && widthIn != null) {
+        // Enough repeats to consume the row below; last partial repeat still
+        // produces its stitches in these patterns, so round up.
+        var times = Math.max(1, Math.round(widthIn / rC));
+        return { produces: rP * times, consumes: rC * times,
+                 understood: true, skipped: skipped };
+      }
+    }
+
     // --- repeat blocks: "*inc, sc 2* x2" or "*...* repeat from * once more"
     var repeatMult = 1;
     var rm = text.match(/\*\s*(?:repeat\s*from\s*\*?\s*)?(?:once more|x\s*(\d+)|(\d+)\s*times)/);
     if (rm) repeatMult = rm[1] ? +rm[1] : (rm[2] ? +rm[2] : 2);
+
+    // --- "2 sc, inc repeat 2 times around" / "sc inc x 6" / "9 sc, inc 6 times"
+    //
+    // A repeat with NO brackets at all. The phrase "repeat N times" applies to
+    // the whole stitch list before it. This is a very common way to write a
+    // round and the parser handled only bracketed groups, so every row of this
+    // shape computed as if it were worked once.
+    //
+    // Two variants, both meaning the same thing:
+    //   "3 sc, inc repeat 2 times"   - phrase suffix, applies to everything prior
+    //   "sc inc x 6"                 - "x N" suffix
+    // Handled before the per-stitch scans below, because the segment must be
+    // counted once and then multiplied rather than counted in place.
+    // Split into the repeated segment and anything trailing it. The multiplier
+    // phrase sits BETWEEN them ("2 sc, inc repeat 2 times around", or
+    // "9 sc, inc 6 times, 9 sc"), so a greedy match on the whole string folds
+    // the trailing stitches into the repeated part and over-multiplies.
+    // Two distinct notations, and they bind differently:
+    //
+    //   "2 sc, inc repeat 2 times"  -> the WHOLE preceding list repeats.
+    //                                  "repeat" is the strong signal; there is
+    //                                  no other reading, and the total must be
+    //                                  a multiple of the segment.
+    //   "9 sc, inc 6 times, 9 sc"   -> only the IMMEDIATELY PRECEDING stitch
+    //                                  phrase repeats. The leading "9 sc" and
+    //                                  trailing "9 sc" are worked once each.
+    //
+    // Treating the second as the first turned a 30-stitch round into 66
+    // because "9 sc" got multiplied 6 times along with the increase.
+    var plainRep = text.match(/^(.+?)\s*(?:,)?\s*(?:repeat\s+)?(?:x\s*(\d+)|\b(\d+)\s*times?\b)\s*(.*)$/i);
+    var segMult0 = null;
+    var strongRepeat = /repeat/i.test(text);
+    if (plainRep) {
+      segMult0 = plainRep[2] ? +plainRep[2] : +plainRep[3];
+    } else {
+      var xOnly = text.match(/^(.+?)\s+x\s*(\d+)\s*$/i);
+      if (xOnly) { plainRep = [xOnly[0], xOnly[1], xOnly[2], null, '']; segMult0 = +xOnly[2]; }
+    }
+    // Only fire when the row has exactly ONE multiplier phrase. With two or
+    // more ("Inc, sc 4, inc 3 times, sc 4, inc twice.") this regex-based
+    // reasoning picks the wrong one and silently drops the rest of the row;
+    // those rows are handled by the per-phrase expanders further down.
+    var multPhrases = (text.match(/\b\d+\s*times?\b|\b(?:x|twice)\b/g) || []).length;
+    // Weak form: bind the multiplier to the last stitch phrase only.
+    if (plainRep && !strongRepeat && segMult0 > 1 && multPhrases <= 1) {
+      var wSeg = plainRep[1];
+      // Split off the final phrase: everything up to the last comma/space-run
+      // that starts a stitch instruction.
+      var lastPhrase = wSeg.match(/([a-z0-9]+(?:\s+[a-z0-9]+)?)\s*$/i);
+      if (lastPhrase && /\b(inc|invdec|dec|sc|dc|hdc|htr|tr)\b/i.test(lastPhrase[1])) {
+        var head = wSeg.slice(0, wSeg.length - lastPhrase[0].length);
+        var hC = 0, hP = 0, pC = 0, pP = 0;
+        var hTxt = ' ' + head + ' ';
+        hTxt = hTxt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g, function (_, n, op) {
+          hC += OPS[op].consumes * (+n); hP += OPS[op].produces * (+n); return ' ';
+        });
+        var hRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, hm;
+        while ((hm = hRe.exec(hTxt)) !== null) {
+          hC += OPS[hm[1]].consumes; hP += OPS[hm[1]].produces;
+        }
+        var pTxt = ' ' + lastPhrase[1] + ' ';
+        var pRe = /\b(inc|invdec|dec|sc|dc|hdc|htr|tr|dtr|bo|sc2tog|dc2tog)\b/g, pm;
+        while ((pm = pRe.exec(pTxt)) !== null) {
+          pC += OPS[pm[1]].consumes; pP += OPS[pm[1]].produces;
+        }
+        if (pP > 0) {
+          var tail2 = plainRep[4] || '';
+          var t2C = 0, t2P = 0;
+          var t2Txt = ' ' + tail2 + ' ';
+          t2Txt = t2Txt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g, function (_, n, op) {
+            t2C += OPS[op].consumes * (+n); t2P += OPS[op].produces * (+n); return ' ';
+          });
+          var t2Re = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, tm2;
+          while ((tm2 = t2Re.exec(t2Txt)) !== null) {
+            t2C += OPS[tm2[1]].consumes; t2P += OPS[tm2[1]].produces;
+          }
+          return { produces: hP + pP * segMult0 + t2P,
+                   consumes: hC + pC * segMult0 + t2C,
+                   understood: true, skipped: skipped };
+        }
+      }
+    }
+    if (plainRep && !/[\(\[\*]/.test(plainRep[1]) && segMult0 > 1
+        && (strongRepeat || multPhrases <= 1)) {
+      var segBody = plainRep[1], segMult = segMult0;
+      var sC = 0, sP = 0;
+      var segTxt = ' ' + segBody + ' ';
+      // "2 sc in next st" is an increase, not two stitches.
+      segTxt = segTxt.replace(/\b(\d+)\s*(sc|dc|hdc)\s+(?:in|into)\s+(?:the\s+)?(?:same|next)\s+(?:st|stitch)\b/g,
+        function (_, n, op) {
+          sC += OPS[op].consumes; sP += OPS[op].produces + (+n - 1); return ' ';
+        });
+      segTxt = segTxt.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g,
+        function (_, op, n) {
+          sC += OPS[op].consumes * (+n); sP += OPS[op].produces * (+n); return ' ';
+        });
+      var segRe2 = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, s2;
+      // Prefix counts ("2 sc") are the common form in the segment text; the
+      // counted pass above only strips the postfix form. Strip prefix counts
+      // here so the bare scan doesn't count "2 sc" as a single stitch.
+      segTxt = segTxt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g,
+        function (_, n, op) {
+          sC += OPS[op].consumes * (+n); sP += OPS[op].produces * (+n); return ' ';
+        });
+      segRe2.lastIndex = 0;
+      while ((s2 = segRe2.exec(segTxt)) !== null) {
+        sC += OPS[s2[1]].consumes; sP += OPS[s2[1]].produces;
+      }
+      if (sP > 0) {
+        // Any trailing "9 sc" after the repeat phrase is worked once, not
+        // multiplied — "9 sc, inc 6 times, 9 sc" has two fixed ends.
+        var trailing = text.slice((plainRep.index || 0) + plainRep[0].length);
+        var tailC = 0, tailP = 0;
+        var tailTxt = ' ' + trailing + ' ';
+        tailTxt = tailTxt.replace(/\b(sc|dc|hdc|htr|tr|dtr)\s+(\d+)\b/g,
+          function (_, op, n) {
+            tailC += OPS[op].consumes * (+n); tailP += OPS[op].produces * (+n); return ' ';
+          });
+        var tailRe = /\b(sc|dc|hdc|htr|tr|dtr|inc|invdec|dec|sc2tog|dc2tog|bo)\b/g, t2;
+        tailTxt = tailTxt.replace(/\b(\d+)\s*(sc|dc|hdc|htr|tr|dtr)\b/g,
+          function (_, n, op) {
+            tailC += OPS[op].consumes * (+n); tailP += OPS[op].produces * (+n); return ' ';
+          });
+        while ((t2 = tailRe.exec(tailTxt)) !== null) {
+          tailC += OPS[t2[1]].consumes; tailP += OPS[t2[1]].produces;
+        }
+        return { produces: sP * segMult + tailP, consumes: sC * segMult + tailC,
+                 understood: true, skipped: skipped };
+      }
+    }
 
     // --- "inc in next 3 sts" expands to three separate increases
     text = text.replace(/inc(?:rease)?\s+in\s+(?:the\s+)?next\s+(\d+)\s*sts?/g, function (_, n) {
