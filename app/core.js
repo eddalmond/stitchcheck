@@ -458,13 +458,24 @@
     // contains two more stitches besides the grouped one. So we remove the
     // fragment, record what it contributes, and let the rest of the row be
     // counted normally rather than returning early.
-    var perEach = text.match(/\b(\d+)\s*(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+each\s+(?:of\s+)?(?:the\s+)?(?:next\s+)?(\d+)\s*(?:sts?|stitches)\b/);
+    // "in each of the first 11 sts" and "in each of the next 14 sts" are the
+    // same instruction — garments alternate first/next all the way across a
+    // row. Only "next" was matched, so "1 dc in each of the first 11 sts"
+    // counted as a single stitch and whole cardigan rows came out wrong.
+    //
+    // The bare form "1 sc in first 10 sts" / "sc in next 12 sts" omits both
+    // "each of" and the count before the stitch name, and was missed entirely.
+    // Both spellings mean one stitch into each of N stitches.
+    //
+    // Also several of these can appear in ONE row, so count them all rather
+    // than taking the first.
+    var perEachRe = /\b(?:(\d+)\s*)?(sc|dc|hdc|htr|tr)\s+(?:in|into)\s+(?:each\s+)?(?:of\s+)?(?:the\s+)?(?:next\s+|first\s+|following\s+|last\s+)?(\d+)\s*(?:sts?|stitches)\b/gi;
     var eachConsumed = 0, eachProduced = 0;
-    if (perEach) {
-      eachConsumed = +perEach[3];
-      eachProduced = (+perEach[1]) * (+perEach[3]);
-      text = text.replace(perEach[0], ' ');
-    }
+    text = text.replace(perEachRe, function (whole, n, op, m) {
+      eachConsumed += +m;
+      eachProduced += (n ? +n : 1) * (+m);
+      return ' ';
+    });
 
     // --- "2 sc in each st around" : an increase in every stitch.
     // Width doubles per extra stitch. "2 sc in each st" is the multi-size

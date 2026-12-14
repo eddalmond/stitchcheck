@@ -69,7 +69,7 @@
    },
    {
     "row": 4,
-    "computed": 9,
+    "computed": 8,
     "declared": 12
    },
    {
@@ -285,21 +285,10 @@
   "counted_lines": 46,
   "parsed": 71,
   "comparable": 71,
-  "agree": 69,
-  "disagree": 2,
+  "agree": 71,
+  "disagree": 0,
   "unchecked": 0,
-  "disagree_rows": [
-   {
-    "row": 5,
-    "computed": 3,
-    "declared": 8
-   },
-   {
-    "row": 6,
-    "computed": 3,
-    "declared": 6
-   }
-  ]
+  "disagree_rows": []
  },
  {
   "label": "ami-owl2",
@@ -409,10 +398,10 @@
   "text_rows": 64,
   "counted_lines": 32,
   "parsed": 87,
-  "comparable": 17,
-  "agree": 0,
-  "disagree": 17,
-  "unchecked": 25,
+  "comparable": 20,
+  "agree": 16,
+  "disagree": 4,
+  "unchecked": 22,
   "disagree_rows": [
    {
     "row": 1,
@@ -421,38 +410,18 @@
    },
    {
     "row": 2,
-    "computed": 17,
+    "computed": 47,
     "declared": 53
    },
    {
-    "row": 5,
-    "computed": 17,
-    "declared": 77
-   },
-   {
-    "row": 6,
-    "computed": 30,
-    "declared": 85
+    "row": 4,
+    "computed": 67,
+    "declared": 69
    },
    {
     "row": 8,
-    "computed": 23,
+    "computed": 95,
     "declared": 101
-   },
-   {
-    "row": 9,
-    "computed": 17,
-    "declared": 109
-   },
-   {
-    "row": 2,
-    "computed": 17,
-    "declared": 61
-   },
-   {
-    "row": 3,
-    "computed": 17,
-    "declared": 69
    }
   ]
  },
