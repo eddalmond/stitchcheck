@@ -11,7 +11,11 @@ wrong version of the parser looked fine against them.
 
 36 free patterns harvested from the web: amigurumi, baby cardigans, hats,
 granny squares, lace shawls, doilies. Stored verbatim in `corpus/`, with the
-source URL in `tools/queue*.json`. Tooling:
+source URL in `tools/queue*.json`. One more (`ami-teddy-brackets`) came from
+Edd directly rather than the harvester, so it has **no source URL recorded** —
+that is a real gap in provenance, not an oversight in the manifest.
+
+37 patterns total now. Tooling:
 
 - `tools/harvest.py` — fetch a page, pull the instruction block, save the text
 - `tools/run-corpus.py` — per-pattern: rows parsed, rows comparable, agreement
@@ -25,19 +29,19 @@ source URL in `tools/queue*.json`. Tooling:
 
 | | |
 |---|---|
-| patterns | 36 |
-| rows parsed | 1374 |
-| rows with a printed count (comparable) | 404 (29%) |
-| agree with the pattern's own count | 400 (**99.0%**) |
-| disagree | 4 |
-| patterns with nothing checkable | 19 |
+| patterns | 37 |
+| rows parsed | 1420 |
+| rows with a printed count (comparable) | 592 (42%) |
+| agree with the pattern's own count | 587 (**99.2%**) |
+| disagree | 5 |
+| patterns with nothing checkable | 18 |
 
 Both directions matter:
 
-- **29% comparability is a ceiling on the product.** Most parsed
+- **42% comparability is still a ceiling on the product.** Most parsed
   rows carry no printed count, so the app can only say "as printed" for them.
   Lace, shawls and doilies are almost entirely made of such rows.
-- **4 disagreements is the real problem.** Each one is the app telling a
+- **5 disagreements is the real problem.** Each one is the app telling a
   crocheter their correct pattern is wrong.
 
 ## What was actually broken
@@ -108,9 +112,21 @@ The asterisk group written from the repeat instruction's own asterisks:
 - `sc in each st around. (72) Attach the safety eyes between Rnds 17 and 18` —
   assembly prose after the count was read as part of the row (99 for a 72-row)
 
+Counts in square brackets — a whole second house style:
+
+- `Rnd 1: 6 sc in mr [6]` / `sc in all 54 st [54]` — the count reader knew
+  parentheses only, so `declared` was null on EVERY row and a completely
+  correct 46-round teddy reported "not sure" from row 1 down. Worse than a
+  wrong answer: a pattern that looks unchecked rather than wrong. Same reader
+  now accepts `[N]`, and a bracket stripper stops a totals bracket being read
+  as a repeat group with no multiplier.
+- `inc in all 6 st` / `sc in all 54 st` — the "all" quantifier was accepted
+  for flat rows only. An increasing row fell through to the counted-row rule
+  and claimed the width hadn't changed (6 for a 12-stitch round).
+
 ## What is still wrong, and why I stopped
 
-4 disagreements remain. They are not one bug — three distinct causes:
+5 disagreements remain. They are not one bug — four distinct causes:
 
 - **A genuine typo in the published pattern** — `* 1 INC, 11, * repeat 2 times
   (26)` omits the stitch name on the 11. The parser cannot know that, and
@@ -119,6 +135,11 @@ The asterisk group written from the repeat instruction's own asterisks:
 - **Partial final repeats** — `3 sc, inc, 6 sc, inc repeat 7 times` declaring
   64 from 56 requires the last repeat to be short, which the wording does not
   say. Left as a disagreement rather than special-cased.
+- **A wrong total in the published pattern** — `hat-earflap` R5 reads
+  `Sc2tog, 1 sc in the next st, sc2tog, ch 1, turn. [2 sc]`, which works 3
+  stitches. Three sibling earflaps on the same page print `[3 sc]` for the
+  identical row. This one only became visible when `[N]` brackets started
+  being read — it was never checked before.
 
 The fourth was `*2 HDC, HDC x4* repeat around (72)`: the elided reading needs
 "in next st" and, at 60 stitches, both readings divide evenly (72 and 75), so

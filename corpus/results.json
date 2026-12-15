@@ -264,6 +264,17 @@
   ]
  },
  {
+  "label": "ami-teddy-brackets",
+  "text_rows": 26,
+  "counted_lines": 0,
+  "parsed": 46,
+  "comparable": 46,
+  "agree": 46,
+  "disagree": 0,
+  "unchecked": 0,
+  "disagree_rows": []
+ },
+ {
   "label": "gar-babycardigan",
   "text_rows": 74,
   "counted_lines": 10,
