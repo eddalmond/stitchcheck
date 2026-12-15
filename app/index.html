@@ -390,11 +390,12 @@ Tie off. Stuff lightly. Flatten the top edge and insert hook into the first st t
 
   <footer>
     Nothing you paste leaves this device. No account, nothing saved.
+    <span id="build"></span>
   </footer>
 </div>
 
-<script src="core.js"></script>
-<script src="render.js"></script>
+<script src="core.js?v=2026-12-15.1"></script>
+<script src="render.js?v=2026-12-15.1"></script>
 <script>
 (function () {
   'use strict';
@@ -716,6 +717,13 @@ Tie off. Stuff lightly. Flatten the top edge and insert hook into the first st t
     forcedDialect = (cur === 'US') ? 'UK' : 'US';
     run();
   });
+
+  // Version stamp, read from the loaded core so it cannot drift from the file
+  // actually running. A phone can hold a cached older core.js, and then the
+  // page silently reports rows it "couldn't check" that are perfectly fine.
+  if (window.StitchCore && StitchCore.VERSION) {
+    $('build').textContent = ' · build ' + StitchCore.VERSION;
+  }
 
   // Live, but gently: re-verify after she stops typing.
   var t = null;

@@ -1513,6 +1513,7 @@
 
   var api = { analyse: analyse, detectDialect: detectDialect, evaluate: evaluate,
               parseLines: parseLines, findTurningChain: findTurningChain,
+              VERSION: '2026-12-15.1',
               TURNING_CHAIN: TURNING_CHAIN, OPS: OPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.StitchCore = api;
