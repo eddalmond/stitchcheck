@@ -49,5 +49,17 @@
     64
    ]
   ]
+ },
+ {
+  "file": "hat-earflap.txt",
+  "label": 5,
+  "line": 17,
+  "as_printed": "Sc2tog, 1 sc in the next st, sc2tog, ch 1, turn. [2 sc]",
+  "computed": 3,
+  "declared": 2,
+  "amendment": null,
+  "reason": null,
+  "after": null,
+  "tried": []
  }
 ]

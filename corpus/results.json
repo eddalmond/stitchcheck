@@ -334,11 +334,17 @@
   "text_rows": 325,
   "counted_lines": 0,
   "parsed": 314,
-  "comparable": 0,
-  "agree": 0,
-  "disagree": 0,
-  "unchecked": 0,
-  "disagree_rows": []
+  "comparable": 142,
+  "agree": 141,
+  "disagree": 1,
+  "unchecked": 128,
+  "disagree_rows": [
+   {
+    "row": 5,
+    "computed": 3,
+    "declared": 2
+   }
+  ]
  },
  {
   "label": "hat-highland",

@@ -321,6 +321,24 @@
     }
     if (plainAll.length) return { value: plainAll[plainAll.length - 1], multiSize: false, sizeCount: 1 };
 
+    // Square-bracket totals: "Rnd 1: 6 sc in mr [6]" / "sc in all 54 st [54]".
+    // Same meaning as "(6)" — some designers use braces for counts and round
+    // brackets for the repeat groups. Without this the count was invisible and
+    // the ENTIRE pattern came back "not sure" from row 1 down (46 rows of a
+    // perfectly good teddy), because declared:null cannot be compared at all.
+    //
+    // Only a bracket holding a bare number counts, so "[sc, inc]" repeat
+    // groups are never mistaken for a total.
+    var squareAll = [];
+    var squareRe = /\[(\d+)\s*(?:sts?|stitches|sc|dc|hdc|htr|tr)?\]/gi, sm;
+    while ((sm = squareRe.exec(body)) !== null) {
+      var afterSq = body.slice(sm.index + sm[0].length,
+                               sm.index + sm[0].length + 16);
+      if (/^\s*(?:repeats?|times|reps?|rows?)\b/i.test(afterSq)) continue;
+      squareAll.push(+sm[1]);
+    }
+    if (squareAll.length) return { value: squareAll[squareAll.length - 1], multiSize: false, sizeCount: 1 };
+
     // Trailing bare count without parentheses: "Round 21: Dec around. 6"
     var bare = body.match(/[.\u2014-]\s*(\d+)\s*(?:sts?|stitches)\s*$/i);
     if (bare) return { value: +bare[1], multiSize: false, sizeCount: 1 };
@@ -372,6 +390,17 @@
       if (hasOp && !isRemark) return ' (' + inner + ') ';   // arithmetic: keep
       return ' ';                                           // remark: drop
     }) + ' ';
+
+    // Square brackets are used BOTH for repeat groups ("[sc, inc] x6") and,
+    // by some designers, for the declared total ("... 6 times [18]"). The
+    // paren stripper above has no counterpart for these, so a bracketed total
+    // was left in the text and then read as a group with no multiplier — the
+    // row came out "not sure" even though the arithmetic was fine.
+    //
+    // Only a bracket holding a bare number is a total; anything with a stitch
+    // operator inside stays, so repeat groups are untouched.
+    text = text.replace(/\[(\d+)\s*(?:sts?|stitches|sc|dc|hdc|htr|tr)?\]/g,
+      function (whole, n) { return ' '; });
 
     // --- spelled-out stitch names: "single crochet in each of next 8 stitches"
     //
@@ -693,6 +722,19 @@
       return { produces: widthIn * 2, consumes: widthIn, understood: true, skipped: skipped };
     }
 
+    // "inc in all 6 st" / "inc in all st" : the same doubling, but the
+    // designer quantified with "all" and often gave the count inline. "in all"
+    // was only recognised for flat rows, so an increasing row fell through to
+    // the counted-row rule and claimed the row was still 6 stitches wide.
+    var incAll = text.match(/\binc(?:rease)?s?\s+(?:in|into)\s+all\s+(?:(\d+)\s*)?(?:st|sts|stitch|stitches)\b/);
+    if (incAll) {
+      // "inc in all 6 st" doubles 6 -> 12. With no number given ("in all st")
+      // the width below is the base.
+      var base = incAll[1] ? +incAll[1] : widthIn;
+      if (base == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
+      return { produces: base * 2, consumes: base, understood: true, skipped: skipped };
+    }
+
     // "inc every 2nd st" / "inc every 3rd st" / "inc in every 4th st":
     // an increase is worked in one stitch out of every N, so the row grows by
     // ceil(width / N) stitches.
@@ -816,12 +858,12 @@
     // "round" is offered as a synonym for "st" here because patterns written
     // in the round say "sc in each round" when they mean one sc per stitch.
     if (/\b(sc|dc|hdc|htr|tr)\b/.test(text)
-        && /\b(?:in|of)\s+(?:each|every)\s+(?:st|sts|stitch|stitches|round|rnd)\b/.test(text)) {
+        && /\b(?:in|of)\s+(?:each|every|all)\s+(?:\d+\s*)?(?:st|sts|stitch|stitches|round|rnd)\b/.test(text)) {
       if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
       return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
     }
 
-    if (/in each st|sc across|dc across|across\b/.test(text)) {
+    if (/in each st|in all st|in all \d+ st|sc across|dc across|across\b/.test(text)) {
       if (widthIn == null) return { produces: null, consumes: null, understood: false, skipped: skipped };
       return { produces: widthIn, consumes: widthIn, understood: true, skipped: skipped };
     }

@@ -38,5 +38,15 @@
   "file": "ami-pumpkin-hat",
   "shape": "sc inc sc inc repeat times",
   "cascade": false
+ },
+ {
+  "label": 5,
+  "body": "Sc2tog, 1 sc in the next st, sc2tog, ch 1, turn. [2 sc]",
+  "computed": 3,
+  "declared": 2,
+  "state": null,
+  "file": "hat-earflap",
+  "shape": "sc tog sc in the next st sc tog ch turn sc",
+  "cascade": false
  }
 ]
